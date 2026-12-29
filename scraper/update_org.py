@@ -5,9 +5,10 @@
 - 상임위원장: 열린국회정보 공식 API
 - 지방의회 의석(시·도의회 16곳, 경기 시·군의회 31곳): 국회도서관 지방의정포털의 현직 의원 수
 - 경기 시·군 인구: 행정안전부 주민등록 인구통계(가장 최근 달)
+- 시·도의회 의장: 위키백과와 각 의회 홈페이지 대조
 - 총리·장관·차관, 비서실장, 국회의장단, 정당 지도부, 시·도지사, 교육감, 경기 시장·군수: 위키백과
   (한곳에서 같은 형식으로 읽을 수 있는 공식 명단이 없어 위키백과를 쓴다)
-- 자동 확인하지 않는 것: 약력, 직속위원회, 원내수석부대표, 지방의회 의장단·의원 명단, 슬로건
+- 자동 확인하지 않는 것: 약력, 직속위원회, 원내수석부대표, 시·도의회 부의장, 시·군의회 의장단, 의원 명단, 슬로건
 
 장관·차관과 시·도지사는 위키백과의 두 문서가 일치할 때만 바꾼다. 어긋나면 그대로 두고 화면에 알린다(hold).
 출처 하나가 실패하면 그 출처의 지난 결과를 유지하고, 화면에 실패한 곳을 표시한다.
@@ -19,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 import requests
@@ -35,6 +37,9 @@ MINISTRIES = ["재정경제부", "기획예산처", "과학기술정보통신부
               "성평등가족부", "국토교통부", "해양수산부", "중소벤처기업부"]
 VICE_PAGE = {"기획예산처": "대한민국 재정경제부 차관"}  # 기획예산처 차관은 재정경제부 차관 문서 안에 있음
 PAGES += [f"대한민국 {m}" for m in MINISTRIES] + [f"대한민국 {m} 차관" for m in MINISTRIES if m not in VICE_PAGE]
+PAGES += [f"{n}의회" for n in ["경기도", "서울특별시", "인천광역시", "강원특별자치도", "충청남도", "대전광역시", "충청북도",
+                              "세종특별자치시", "부산광역시", "울산광역시", "대구광역시", "경상북도", "경상남도",
+                              "전북특별자치도", "제주특별자치도", "전남광주통합특별시"]]
 # 지방의정포털의 의회 번호. 응답에 적힌 의회 이름과 다시 맞춰 본다
 COUNCIL_ID = {"경기도": "031001", "서울특별시": "002001", "인천광역시": "032001", "강원특별자치도": "033001",
               "충청남도": "041001", "대전광역시": "042001", "충청북도": "043001", "세종특별자치시": "044001",
@@ -360,14 +365,46 @@ def check_seats(d, _wiki):
     out = Diff("지방의회 의석")
     targets = [(m["name"], ["METRO", by("name", m["name"]), "council", "seats"], m["council"]["seats"]) for m in d["METRO"]]
     targets += [(c, ["GG_COUNCIL", c, "basic"], v["basic"]) for c, v in d["GG_COUNCIL"].items()]
-    for name, path, base in targets:
-        now = seats(fetch_council(COUNCIL_ID[name]), name)
+    pool = ThreadPoolExecutor(4)
+    try:
+        pages = list(pool.map(lambda t: fetch_council(COUNCIL_ID[t[0]]), targets))
+    finally:
+        pool.shutdown(cancel_futures=True)  # 하나라도 실패하면 나머지를 기다리지 않음
+    for (name, path, base), page in zip(targets, pages):
+        now = seats(page, name)
         if now:
             out.seen += 1
             out.put(path, base, now)
         else:
             out.hold.append(f"{name}의회 의석")
     return out.need(40)
+
+
+def check_chairs(d, wiki):
+    """위키백과의 새 의장 이름이 의회 홈페이지 첫 화면에 있고 지금 이름은 없을 때만 바꾼다"""
+    out = Diff("시·도의회 의장")
+    for m in d["METRO"]:
+        c, before = m["council"], m["council"]["chair"]
+        name = person(field(wiki.get(c["name"], ""), "의장1"))
+        if not name:
+            continue
+        out.seen += 1
+        if name == before[0]:
+            continue
+        try:
+            home = requests.get(c["home"], headers=UA, timeout=15).content.decode("utf-8", "replace")
+        except requests.RequestException as e:
+            print(f"[보류] {c['name']} 홈페이지: {e.__class__.__name__}")
+            home = ""
+        if before[0] in home and name not in home:
+            continue  # 위키백과가 낡음
+        if name in home and before[0] not in home:
+            out.put(["METRO", by("name", m["name"]), "council", "chair"], before, [name, ""])
+            out.hold.append(f"{c['name']} 부의장")  # 원구성이 바뀌었을 수 있어 사람이 확인해야 함
+        else:
+            print(f"[보류] {c['name']} 의장: {before[0]} / {name}")
+            out.hold.append(f"{c['name']} 의장")
+    return out.need(13)
 
 
 def population(table):
@@ -395,7 +432,7 @@ def check_population(d, _wiki):
     return out.need(31)
 
 
-CHECKS = {"국회 상임위원장": check_committees, "정부": check_government, "차관": check_vice, "대통령비서실": check_president,
+CHECKS = {"시·도의회 의장": check_chairs, "국회 상임위원장": check_committees, "정부": check_government, "차관": check_vice, "대통령비서실": check_president,
           "국회의장단": check_assembly, "정당 지도부": check_parties, "시·도지사": check_metro,
           "교육감": check_education, "경기 시장·군수": check_cities,
           "지방의회 의석": check_seats, "경기 시·군 인구": check_population}

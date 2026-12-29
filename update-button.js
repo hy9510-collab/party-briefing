@@ -7,15 +7,15 @@ const UPDATE_PAGES = {
 };
 // 조직 버튼이 이 페이지에서 실제로 확인하는 범위 (scraper/update_org.py와 맞출 것)
 const ORG_SCOPE = {
-  "": "단체장·장관·정당 지도부 등 현직자를 확인합니다.",
-  org: "비서실장·총리·장관·국회의장단·상임위원장·정당 지도부를 확인합니다. 차관·위원회·약력은 확인하지 않습니다.",
-  metro: "시·도지사와 교육감을 확인합니다. 의회 의장단과 의석은 확인하지 않습니다.",
-  "gyeonggi-org": "도지사·교육감·시장·군수를 확인합니다. 의회 의장단과 의석은 확인하지 않습니다.",
-  gyeonggi: "도지사와 시장·군수를 확인합니다. 의원 명단·슬로건·인구는 확인하지 않습니다.",
+  "": "단체장·장관·차관·정당 지도부 등 현직자와 지방의회 의석, 시·군 인구를 확인합니다.",
+  org: "비서실장·총리·장관·차관·국회의장단·상임위원장·정당 지도부를 확인합니다. 위원회·약력은 확인하지 않습니다.",
+  metro: "시·도지사와 교육감, 의회 의장과 의석을 확인합니다. 부의장은 확인하지 않습니다.",
+  "gyeonggi-org": "도지사·교육감·시장·군수, 의회 의석, 시·군 인구를 확인합니다. 의회 의장단은 확인하지 않습니다.",
+  gyeonggi: "도지사와 시장·군수, 인구, 시·군의회 의석을 확인합니다. 의원 명단·슬로건은 확인하지 않습니다.",
   "gyeonggi-edu": "교육감을 확인합니다. 교육지원청 목록은 확인하지 않습니다.",
-  "gg-council": "이 페이지의 의장단과 의석은 자동으로 확인할 곳이 없어, 버튼을 눌러도 바뀌지 않습니다.",
+  "gg-council": "정당별 의석을 확인합니다. 의장단은 확인하지 않습니다.",
   president: "비서실장을 확인합니다.",
-  government: "국무총리와 장관을 확인합니다. 차관과 약력은 확인하지 않습니다.",
+  government: "국무총리와 장관·차관을 확인합니다. 약력은 확인하지 않습니다.",
   assembly: "국회의장단과 상임위원장을 확인합니다.",
 };
 const updateState = {}; // scope → { busy, msg }
@@ -47,7 +47,7 @@ function idleMessage(scope) {
   if (!a || !a.checked) return "";
   const failed = (a.sources || []).filter(s => !s.ok).map(s => s.name);
   const hold = (a.sources || []).flatMap(s => s.hold || []);
-  return `마지막 확인 ${a.checked} (열린국회정보·위키백과)`
+  return `마지막 확인 ${a.checked} (열린국회정보·지방의정포털·행정안전부·위키백과)`
     + (failed.length ? ` · 가져오지 못한 곳: ${failed.join(", ")}` : "")
     + (hold.length ? ` · 출처가 엇갈려 그대로 둔 곳: ${hold.join(", ")}` : "");
 }
@@ -115,7 +115,7 @@ async function waitForRun(scope, previousRunId) {
   throw new Error("시간이 오래 걸리고 있습니다. 몇 분 뒤 새로고침해 주세요.");
 }
 
-// 조직 자동 수집 결과(org_auto.js)를 data.js·metro.js 값 위에 덮어쓴다.
+// 조직 자동 수집 결과(org_auto.js)를 data.js·council.js·metro.js 값 위에 덮어쓴다.
 // base가 지금 값과 다르면 그 뒤에 사람이 직접 고친 것이므로 건드리지 않는다.
 function applyOrgAuto(auto, root) {
   let applied = 0;
