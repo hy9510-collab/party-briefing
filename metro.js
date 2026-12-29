@@ -48,8 +48,8 @@ window.METRO = [
 
   { name: "강원특별자치도", home: "https://state.gwd.go.kr", gov: "우상호", govP: "민",
     edu: "강삼영", eduUrl: "https://www.gwe.go.kr",
-    council: { name: "강원특별자치도의회", home: "https://council.gangwon.kr", chair: ["김시성", "국"],
-      vice: [["김용복", "무"], ["박윤미", "민"]], committees: 6, seats: { 국: 30, 민: 24 } } },
+    council: { name: "강원특별자치도의회", home: "https://council.gangwon.kr", chair: ["박길선", "국"], // 2026-07-06 선출
+      vice: [["홍성기", "국"], ["정재웅", "민"]], committees: 6, seats: { 국: 30, 민: 24 } } },
 
   { name: "충청북도", home: "https://www.chungbuk.go.kr", gov: "신용한", govP: "민",
     edu: "윤건영", eduUrl: "https://www.cbe.go.kr",

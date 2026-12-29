@@ -200,7 +200,7 @@ function renderGovernment(g) {
       ${schedHtml}
       <button class="reload" onclick="refresh()">새로고침</button>
     </div>`;
-  foot.innerHTML = "장관·차관 명단은 " + (window.ORG_ASOF || "") + " 기준입니다. 이후 인사는 반영되지 않았을 수 있습니다.";
+  foot.innerHTML = "장관·차관 명단은 " + (window.ORG_ASOF || "") + " 기준이며, 이후 인사는 위의 업데이트 버튼을 누른 때까지 반영됩니다.";
 }
 
 // ── 상세 화면: 국회 (회의 일정 + 이슈 안건) ──
@@ -426,7 +426,7 @@ function renderGyeonggi() {
     if (c.dong) p.push(c.dong + "동");
     return p.join("·");
   };
-  const P = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 녹정: ["녹색정의당", "#2e8b57"], 노동: ["노동당", "#a93226"] };
+  const P = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 녹정: ["녹색정의당", "#2e8b57"], 노동: ["노동당", "#a93226"] };
   const seatStr = obj => Object.entries(obj).map(([p, n]) => `<span style="color:${(P[p] || ["", "#444"])[1]}">${(P[p] || [p])[0]} ${n}</span>`).join(" · ");
   const total = obj => Object.values(obj).reduce((a, b) => a + b, 0);
   const memChips = arr => arr.map(m => `<span class="cm-chip" style="border-color:${(P[m.p] || ["", "#ccc"])[1]}">${esc(m.n)}<small>${esc(m.d || "")}</small></span>`).join("");
@@ -463,7 +463,7 @@ function renderGyeonggi() {
     </div>`;
   };
   const ggNote = newTerm
-    ? "시장·군수는 민선9기, 슬로건은 2026-12-29 기준입니다. 각 시·군 누리집과 언론 보도를 확인해 바뀐 곳을 고쳤고, 새 문구를 찾지 못한 곳은 7월에 확인한 문구를 그대로 두었습니다. 평택 등 별도 슬로건이 확인되지 않은 곳은 시정 비전입니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘)."
+    ? "시장·군수는 민선9기, 슬로건은 2026-12-29 기준입니다. 각 시·군 누리집과 언론 보도를 확인해 바뀐 곳을 고쳤고, 새 문구를 찾지 못한 곳은 7월에 확인한 문구를 그대로 두었습니다. 평택 등 별도 슬로건이 확인되지 않은 곳은 시정 비전입니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘). 인구는 행정안전부 주민등록인구 " + g.popAsof + " 기준이고, 의원 명단은 당선인 기준이라 이후 사퇴·탈당은 반영되지 않습니다."
     : g.note;
   view.innerHTML = `<div class="detail" style="--c:${g.color}">
       <button class="back" onclick="location.hash='#gyeonggi-org'">← 경기도 조직</button>
@@ -519,7 +519,7 @@ function renderGgCouncil() {
   };
 
   // 경기도의회 제12대 공식 구성(지역구 146 + 비례 21 = 167) — 2026-06-03 제9회 지방선거, 언론 다수 교차검증
-  const GA_SEATS = { 민: 144, 국: 22, 조국: 1 };
+  const GA_SEATS = (window.METRO.find(m => m.name === "경기도")).council.seats;
   const topCard = `<div class="cc-top">
       <div class="cc-name">
         <a class="title-home" href="https://www.ggc.go.kr/" target="_blank" rel="noopener" style="color:#0c4da2">경기도의회 ↗</a>
@@ -556,16 +556,16 @@ function renderGgCouncil() {
       ${grid("남")}
       <div class="sec-title">경기북부 시·군의회 <span class="gt-count">${cnt("북")}곳</span></div>
       ${grid("북")}
-      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부) 기준입니다. 시·군의회는 지역구+비례 전체, 경기도의회(상단)는 지역구 도의원 합산입니다. 의장단은 ${window.ORG_ASOF || ""} 기준으로 각 의회·지역 언론 보도를 확인했습니다. 안양시의회는 법원 결정으로 의장 직무가 정지돼 부의장이 직무를 대행합니다. 슬로건은 2026-12-29 각 의회 누리집에 게시된 문구입니다(하남·이천은 언론 보도). 성남·평택·안양·의왕·양평·남양주는 게시된 슬로건을 확인하지 못했습니다.</p>
+      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부)에서 출발해, 업데이트 버튼을 누르면 국회도서관 지방의정포털의 현직 의원 수로 고칩니다. 모두 지역구와 비례대표를 합한 수입니다. 의장단은 ${window.ORG_ASOF || ""} 기준으로 각 의회·지역 언론 보도를 확인했습니다. 안양시의회는 법원 결정으로 의장 직무가 정지돼 부의장이 직무를 대행합니다. 슬로건은 2026-12-29 각 의회 누리집에 게시된 문구입니다(하남·이천은 언론 보도). 성남·평택·안양·의왕·양평·남양주는 게시된 슬로건을 확인하지 못했습니다.</p>
     </div>`;
-  foot.innerHTML = "정당별 의석수는 선관위 당선인 명부 기준(민선9기). · 의장단은 " + (window.ORG_ASOF || "") + " 기준.";
+  foot.innerHTML = "정당별 의석수는 선관위 당선인 명부와 지방의정포털 현직 의원 기준(민선9기). · 의장단은 " + (window.ORG_ASOF || "") + " 기준.";
 }
 
 // ── 상세 화면: 전국 광역시·도 조직 (한 페이지 카드 모아보기) ──
 // 데이터: window.METRO (제9회 지방선거 2026-06-03 / 2026-07-01 취임)
 function renderMetro() {
   const M = window.METRO || [];
-  const PC = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 무: ["무소속", "#6b7280"] };
+  const PC = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 노동: ["노동당", "#a93226"] };
   const PSHORT = { 민: "민주", 국: "국힘", 조국: "조국", 진: "진보", 무: "무소속" };
   const pColor = p => (PC[p] || ["", "#444"])[1];
   const pTag = p => p ? `<span class="ms-pt" style="color:${pColor(p)}">(${esc(PSHORT[p] || p)})</span>` : "";
@@ -692,5 +692,6 @@ function showUpdated() {
 }
 
 applyOrgAuto(window.ORG_AUTO, window);
+window.GYEONGGI.cities.sort((a, b) => b.pop - a.pop); // 인구가 갱신돼도 많은 순 유지
 window.addEventListener("hashchange", route);
 (async () => { await loadDaily(); route(); showUpdated(); })();

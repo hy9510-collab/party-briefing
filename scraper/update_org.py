@@ -1,21 +1,26 @@
 """
 '조직 정보 업데이트' 버튼을 누르면 실행되는 스크립트 (.github/workflows/org-update.yml).
-현직자를 다시 확인해 data.js·metro.js와 달라진 것만 org_auto.js에 적는다. 두 원본 파일은 고치지 않는다.
+현직자를 다시 확인해 data.js·council.js·metro.js와 달라진 것만 org_auto.js에 적는다. 원본 파일은 고치지 않는다.
 
 - 상임위원장: 열린국회정보 공식 API
-- 총리·장관, 비서실장, 국회의장단, 정당 지도부, 시·도지사, 교육감, 경기 시장·군수: 위키백과
+- 지방의회 의석(시·도의회 16곳, 경기 시·군의회 31곳): 국회도서관 지방의정포털의 현직 의원 수
+- 경기 시·군 인구: 행정안전부 주민등록 인구통계(가장 최근 달)
+- 시·도의회 의장: 위키백과와 각 의회 홈페이지 대조
+- 총리·장관·차관, 비서실장, 국회의장단, 정당 지도부, 시·도지사, 교육감, 경기 시장·군수: 위키백과
   (한곳에서 같은 형식으로 읽을 수 있는 공식 명단이 없어 위키백과를 쓴다)
-- 자동 확인하지 않는 것: 차관, 약력, 직속위원회, 원내수석부대표, 지방의회 의장단·의석, 슬로건, 인구
+- 자동 확인하지 않는 것: 약력, 직속위원회, 원내수석부대표, 시·도의회 부의장, 시·군의회 의장단, 의원 명단, 슬로건
 
-장관과 시·도지사는 위키백과의 두 문서가 일치할 때만 바꾼다. 어긋나면 그대로 두고 화면에 알린다(hold).
+장관·차관과 시·도지사는 위키백과의 두 문서가 일치할 때만 바꾼다. 어긋나면 그대로 두고 화면에 알린다(hold).
 출처 하나가 실패하면 그 출처의 지난 결과를 유지하고, 화면에 실패한 곳을 표시한다.
 """
+import csv
 import json
 import os
 import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 
 import requests
@@ -24,35 +29,58 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 OUT = os.path.join(ROOT, "org_auto.js")
 UA = {"User-Agent": "org-info-updater/1.0"}
 PARTY = {"더불어민주당": "민", "국민의힘": "국", "조국혁신당": "조국", "진보당": "진", "개혁신당": "개", "무소속": "무",
-         "기본소득당": "기본", "사회민주당": "사민", "정의당": "정의", "노동당": "노동"}
+         "기본소득당": "기본", "사회민주당": "사민", "정의당": "정의", "녹색정의당": "녹정", "노동당": "노동"}
 PAGES = ["이재명 정부의 국무위원", "대한민국 대통령비서실", "대한민국 국회", "더불어민주당", "국민의힘", "조국혁신당",
          "개혁신당", "이재명 정부", "틀:대한민국의 광역자치단체장", "광역지방자치단체장", "기초지방자치단체장", "대한민국의 교육감"]
+MINISTRIES = ["재정경제부", "기획예산처", "과학기술정보통신부", "교육부", "외교부", "통일부", "법무부", "국방부", "행정안전부",
+              "국가보훈부", "문화체육관광부", "농림축산식품부", "산업통상부", "보건복지부", "기후에너지환경부", "고용노동부",
+              "성평등가족부", "국토교통부", "해양수산부", "중소벤처기업부"]
+VICE_PAGE = {"기획예산처": "대한민국 재정경제부 차관"}  # 기획예산처 차관은 재정경제부 차관 문서 안에 있음
+PAGES += [f"대한민국 {m}" for m in MINISTRIES] + [f"대한민국 {m} 차관" for m in MINISTRIES if m not in VICE_PAGE]
+PAGES += [f"{n}의회" for n in ["경기도", "서울특별시", "인천광역시", "강원특별자치도", "충청남도", "대전광역시", "충청북도",
+                              "세종특별자치시", "부산광역시", "울산광역시", "대구광역시", "경상북도", "경상남도",
+                              "전북특별자치도", "제주특별자치도", "전남광주통합특별시"]]
+# 지방의정포털의 의회 번호. 응답에 적힌 의회 이름과 다시 맞춰 본다
+COUNCIL_ID = {"경기도": "031001", "서울특별시": "002001", "인천광역시": "032001", "강원특별자치도": "033001",
+              "충청남도": "041001", "대전광역시": "042001", "충청북도": "043001", "세종특별자치시": "044001",
+              "부산광역시": "051001", "울산광역시": "052001", "대구광역시": "053001", "경상북도": "054001",
+              "경상남도": "055001", "전북특별자치도": "063001", "제주특별자치도": "064001", "전남광주통합특별시": "065001"}
+COUNCIL_ID.update({n: f"031{i:03}" for i, n in enumerate(
+    "가평군 고양시 과천시 광명시 광주시 구리시 군포시 김포시 남양주시 동두천시 부천시 성남시 수원시 시흥시 안산시 안성시 "
+    "안양시 양주시 양평군 여주시 연천군 오산시 용인시 의왕시 의정부시 이천시 파주시 평택시 포천시 하남시 화성시".split(), 2)})
 
 
 # ── 가져오기 ──
-def get(url, params):
+def request(method, url, **kw):
     for _ in range(5):
         try:
-            r = requests.get(url, params=params, headers=UA, timeout=20)
-        except requests.ConnectionError as e:
+            r = requests.request(method, url, headers=UA, timeout=20, **kw)
+        except (requests.ConnectionError, requests.Timeout) as e:
             print(f"  [재시도] {e.__class__.__name__}: {url}")
             time.sleep(2)
             continue
         if r.status_code not in (429, 503):
             r.raise_for_status()
-            return r.json()
+            return r
         wait = r.headers.get("Retry-After", "")
         time.sleep(min(int(wait) if wait.isdigit() else 10, 60) + 1)
     raise RuntimeError(f"5번 시도했지만 응답을 받지 못함: {url}")
 
 
+def get(url, params):
+    return request("GET", url, params=params).json()
+
+
 def fetch_wiki():
-    d = get("https://ko.wikipedia.org/w/api.php", {
-        "action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "redirects": 1,
-        "format": "json", "formatversion": 2, "titles": "|".join(PAGES)})
-    return {p["title"]: re.sub(r"(?s)<ref[^>/]*>.*?</ref>|<ref[^>]*/>|<!--.*?-->", "",
-                               p["revisions"][0]["slots"]["main"]["content"])
-            for p in d["query"]["pages"] if "revisions" in p}
+    found = {}
+    for i in range(0, len(PAGES), 20):  # 한 번에 50개까지 되지만 응답이 커서 나눔
+        d = get("https://ko.wikipedia.org/w/api.php", {
+            "action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "redirects": 1,
+            "format": "json", "formatversion": 2, "titles": "|".join(PAGES[i:i + 20])})
+        found.update({p["title"]: re.sub(r"(?s)<ref[^>/]*>.*?</ref>|<ref[^>]*/>|<!--.*?-->", "",
+                                         p["revisions"][0]["slots"]["main"]["content"])
+                      for p in d["query"]["pages"] if "revisions" in p})
+    return found
 
 
 def fetch_committee(name):
@@ -61,6 +89,21 @@ def fetch_committee(name):
             {"Type": "json", "pIndex": 1, "pSize": 5, "COMMITTEE_NAME": name})
     rows = [r for r in d[api][1]["row"] if r["COMMITTEE_NAME"] == name] if api in d else []
     return rows[0].get("HG_NM") or "" if rows else ""
+
+
+def fetch_council(council_id):
+    return request("POST", "https://clik.nanet.go.kr/potal/search/searchList.do", data=[
+        ("collection", "assemblyinfo"), ("searchSelect", "Y"), ("searchGubun", "pi"), ("page", 1), ("pageIndex", 1),
+        ("sort", "SORT_RASMBLY_NUMPR/DESC,ASEMBY_NM/ASC"), ("pageSize", 10),
+        ("piSearch", f"PQ@@MULTI_RASMBLY_ID@@{council_id}"), ("piSearch", "PQ@@ASEMBY_YN@@Y")]).text  # Y = 현직
+
+
+def fetch_population(year, month):
+    return request("POST", "https://jumin.mois.go.kr/downloadCsv.do?searchYearMonth=month&xlsStats=1", data={
+        "sltOrgType": 2, "sltOrgLvl1": "4100000000", "sltOrgLvl2": "A", "gender": "gender", "genderPer": "genderPer",
+        "generation": "generation", "sltUndefType": "", "searchYearStart": year, "searchMonthStart": f"{month:02}",
+        "searchYearEnd": year, "searchMonthEnd": f"{month:02}", "sltOrderType": 1, "sltOrderValue": "ASC",
+        "category": "month"}).content.decode("cp949")
 
 
 # ── 위키 문법 읽기 ──
@@ -163,9 +206,36 @@ def check_government(d, wiki):
         if out.leader(at + ["name"], m["name"], name):
             out.put(at + ["prev"], m.get("prev"), "")  # 전임자의 약력이 남지 않게
             out.put(at + ["since"], m.get("since"), since)
-        vice = [v for v in m.get("vice", []) if v["n"] != name]  # 장관으로 승진한 차관
-        out.put(at + ["vice"], m.get("vice", []), vice)
     return out.need(18)
+
+
+def check_vice(d, wiki):
+    """부처 문서의 직책 칸과 '○○부 차관' 문서의 재임 중(날짜가 ~로 끝나는 줄) 명단이 일치할 때만 바꾼다"""
+    out = Diff("차관")
+    for m in d["GOVERNMENT"]["ministers"]:
+        dept, before = m["dept"], m.get("vice", [])
+        box = wiki[f"대한민국 {dept}"]
+        serving = " ".join(text(r) for r in wiki[VICE_PAGE.get(dept, f"대한민국 {dept} 차관")].split("\n|-")
+                           if re.search(r"(?m)^\|.*\d[일\d.]* *~ *$", r))
+        role = {text(field(box, f"기관장{i} 직책")): person(field(box, f"기관장{i} 성명")) for i in range(2, 6)}
+        minister = person(field(box, "기관장 성명"))
+        after = []
+        for v in before:
+            head = v["r"].endswith("본부장")
+            name = role.get("본부장" if head else re.sub(r"^(?=\d)", "제", v["r"]))
+            out.seen += 1 if name else 0
+            listed = v["n"] in serving or (head and name == v["n"])  # 본부장은 차관 문서에 없는 부처가 있음
+            if name and name != v["n"] and name in serving and (not listed or v["n"] == minister):
+                after.append({"r": v["r"], "n": name, "p": ""})  # 전임자의 약력이 남지 않게
+            elif v["n"] == minister:
+                continue  # 장관으로 승진했고 후임은 아직 확인되지 않음
+            else:
+                after.append(v)
+                if not listed or (name and name != v["n"] and name in serving):
+                    print(f"[보류] {dept} {v['r']}: {v['n']} / {name}")
+                    out.hold.append(f"{dept} {v['r']}")
+        out.put(["GOVERNMENT", "ministers", by("dept", dept), "vice"], before, after)
+    return out.need(22)
 
 
 def check_president(d, wiki):
@@ -278,9 +348,94 @@ def check_cities(d, wiki):
     return out.need(28)
 
 
-CHECKS = {"국회 상임위원장": check_committees, "정부": check_government, "대통령비서실": check_president,
+def seats(page, name):
+    """지방의정포털 응답 → {정당 코드: 현직 의원 수}. 합계가 전체 인원과 다르거나 모르는 정당이 있으면 None"""
+    if not re.search(rf'"MULTI_RASMBLY_ID":"\d+\^[^#"]*{name}의회#', page):
+        raise ValueError(f"{name}의회 자료가 아님")
+    total = int(re.search(r'id="totCnt" value="(\d+)"', page).group(1))
+    count = [(p, int(n)) for p, n in re.findall(r"PPR\d+\^([^^@\"]+)\^(\d+)",
+                                                re.search(r'"PPRTY_CODE":"([^"]*)"', page).group(1))]
+    if not total or sum(n for _, n in count) != total or any(p not in PARTY for p, _ in count):
+        print(f"[보류] {name}의회 의석: 전체 {total}, {count}")
+        return None
+    return {PARTY[p]: n for p, n in count}
+
+
+def check_seats(d, _wiki):
+    out = Diff("지방의회 의석")
+    targets = [(m["name"], ["METRO", by("name", m["name"]), "council", "seats"], m["council"]["seats"]) for m in d["METRO"]]
+    targets += [(c, ["GG_COUNCIL", c, "basic"], v["basic"]) for c, v in d["GG_COUNCIL"].items()]
+    pool = ThreadPoolExecutor(4)
+    try:
+        pages = list(pool.map(lambda t: fetch_council(COUNCIL_ID[t[0]]), targets))
+    finally:
+        pool.shutdown(cancel_futures=True)  # 하나라도 실패하면 나머지를 기다리지 않음
+    for (name, path, base), page in zip(targets, pages):
+        now = seats(page, name)
+        if now:
+            out.seen += 1
+            out.put(path, base, now)
+        else:
+            out.hold.append(f"{name}의회 의석")
+    return out.need(40)
+
+
+def check_chairs(d, wiki):
+    """위키백과의 새 의장 이름이 의회 홈페이지 첫 화면에 있고 지금 이름은 없을 때만 바꾼다"""
+    out = Diff("시·도의회 의장")
+    for m in d["METRO"]:
+        c, before = m["council"], m["council"]["chair"]
+        name = person(field(wiki.get(c["name"], ""), "의장1"))
+        if not name:
+            continue
+        out.seen += 1
+        if name == before[0]:
+            continue
+        try:
+            home = requests.get(c["home"], headers=UA, timeout=15).content.decode("utf-8", "replace")
+        except requests.RequestException as e:
+            print(f"[보류] {c['name']} 홈페이지: {e.__class__.__name__}")
+            home = ""
+        if before[0] in home and name not in home:
+            continue  # 위키백과가 낡음
+        if name in home and before[0] not in home:
+            out.put(["METRO", by("name", m["name"]), "council", "chair"], before, [name, ""])
+            out.hold.append(f"{c['name']} 부의장")  # 원구성이 바뀌었을 수 있어 사람이 확인해야 함
+        else:
+            print(f"[보류] {c['name']} 의장: {before[0]} / {name}")
+            out.hold.append(f"{c['name']} 의장")
+    return out.need(13)
+
+
+def population(table):
+    found = {}
+    for r in csv.reader(table.splitlines()):
+        m = re.match(r"경기도 (\S+[시군]) +\(", r[0]) if len(r) > 1 else None
+        if m and r[1].replace(",", "").isdigit():
+            found[m.group(1)] = int(r[1].replace(",", ""))
+    return found
+
+
+def check_population(d, _wiki):
+    out, G = Diff("경기 시·군 인구"), d["GYEONGGI"]
+    now = datetime.now(timezone(timedelta(hours=9)))
+    month = now.year * 12 + now.month - 2  # 지난달. 월초에는 아직 공표되지 않아 한 달 더 앞을 본다
+    for k in (month, month - 1):
+        found = population(fetch_population(k // 12, k % 12 + 1))
+        if len(found) == 31 and all(found.values()):
+            break
+    for c in G["cities"]:
+        if found.get(c["name"]):
+            out.seen += 1
+            out.put(["GYEONGGI", "cities", by("name", c["name"]), "pop"], c["pop"], found[c["name"]])
+    out.put(["GYEONGGI", "popAsof"], G["popAsof"], f"{k // 12}년 {k % 12 + 1}월")
+    return out.need(31)
+
+
+CHECKS = {"시·도의회 의장": check_chairs, "국회 상임위원장": check_committees, "정부": check_government, "차관": check_vice, "대통령비서실": check_president,
           "국회의장단": check_assembly, "정당 지도부": check_parties, "시·도지사": check_metro,
-          "교육감": check_education, "경기 시장·군수": check_cities}
+          "교육감": check_education, "경기 시장·군수": check_cities,
+          "지방의회 의석": check_seats, "경기 시·군 인구": check_population}
 
 
 def load_js(*files):
@@ -304,7 +459,7 @@ def collect(data, wiki, previous):
 
 
 def main():
-    data = load_js("data.js", "metro.js")
+    data = load_js("data.js", "council.js", "metro.js")
     previous = load_js("org_auto.js")["ORG_AUTO"]["items"]
     try:
         wiki = fetch_wiki()
