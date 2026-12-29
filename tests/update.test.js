@@ -5,14 +5,15 @@ const PW = "correct-horse-battery";
 let runs, dispatched;
 global.fetch = async (url, init) => {
   if (url.endsWith("/dispatches")) { dispatched.push(url); return { ok: true, status: 204 }; }
-  return { ok: true, json: async () => ({ workflow_runs: runs }) };
+  const event = new URL(url).searchParams.get("event");
+  return { ok: true, json: async () => ({ workflow_runs: runs.filter(r => !event || r.event === event) }) };
 };
 async function call(method, data = {}) {
   let out; const res = { setHeader() {}, status(c) { return { json(b) { out = { code: c, ...b }; } }; } };
   await handler({ method, body: data, query: data }, res); return out;
 }
 test.beforeEach(() => { runs = []; dispatched = []; process.env.GH_DISPATCH_TOKEN = "t"; process.env.UPDATE_PASSWORD = PW; });
-const run = (status, conclusion, ago) => ({ id: 7, status, conclusion, created_at: new Date(Date.now() - ago).toISOString() });
+const run = (status, conclusion, ago) => ({ id: 7, event: "workflow_dispatch", status, conclusion, created_at: new Date(Date.now() - ago).toISOString() });
 
 test("맞는 비밀번호면 해당 워크플로만 실행", async () => {
   assert.equal((await call("POST", { scope: "org", password: PW })).code, 202);
@@ -32,6 +33,10 @@ test("진행 중 409, 방금 성공 429, 방금 실패는 재시도 허용", asy
   runs = [run("in_progress", null, 1e4)]; assert.equal((await call("POST", { scope: "org", password: PW })).code, 409);
   runs = [run("completed", "success", 1e4)]; assert.equal((await call("POST", { scope: "org", password: PW })).code, 429);
   runs = [run("completed", "failure", 1e4)]; assert.equal((await call("POST", { scope: "org", password: PW })).code, 202);
+});
+test("오전 8시를 기다리는 예약 실행은 버튼을 막지 않음", async () => {
+  runs = [{ ...run("in_progress", null, 36e5), event: "schedule" }];
+  assert.equal((await call("POST", { scope: "briefing", password: PW })).code, 202);
 });
 test("자동 수집값 적용: 사람이 고친 값은 보존", () => {
   const { applyOrgAuto } = require("../update-button.js");

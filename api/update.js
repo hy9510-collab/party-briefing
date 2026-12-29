@@ -26,8 +26,9 @@ function github(path, init = {}) {
   });
 }
 
+// 버튼(수동)으로 시작한 실행만 본다. 예약 실행은 오전 8시까지 몇 시간씩 대기하므로 함께 세면 그동안 버튼이 막힌다.
 async function latestRun(workflow) {
-  const r = await github(`${workflow}/runs?branch=main&per_page=1`);
+  const r = await github(`${workflow}/runs?branch=main&event=workflow_dispatch&per_page=1`);
   if (!r.ok) throw new Error(`GitHub 상태 조회 실패 (${r.status})`);
   const run = (await r.json()).workflow_runs[0];
   return run ? { id: run.id, status: run.status, conclusion: run.conclusion, createdAt: run.created_at } : null;
