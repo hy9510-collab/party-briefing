@@ -281,7 +281,7 @@ def get_goe():
 
 
 def get_reform():
-    """개혁신당 논평·브리핑 (서버 렌더링, /news/briefing, div.ni-title)"""
+    """개혁신당 논평·브리핑 (서버 렌더링, /news/briefing, 제목은 b 태그. 2026-12 누리집 개편 반영)"""
     base = "https://www.reformparty.kr"
     list_url = base + "/news/briefing"
     soup = fetch(list_url)
@@ -289,7 +289,7 @@ def get_reform():
     if soup:
         seen = set()
         for a in soup.find_all("a", href=re.compile(r"/news/briefing/\d+")):
-            tit = a.find("div", class_="ni-title")
+            tit = a.find("b") or a.find("div", class_="ni-title")
             title = clean(tit.get_text()) if tit else ""
             if len(title) < 6:
                 continue
@@ -305,9 +305,43 @@ def get_reform():
     return items or fallback("논평·브리핑", list_url)
 
 
+# ── 수집에 실패한 기관은 지난 자료 유지 ──────────────────────────────────────────
+
+def is_guide(item):
+    """제목 없이 '게시판에서 확인하세요'라고만 안내하는 항목인지"""
+    return "에서 확인하세요)" in item or item.startswith("- 의안정보시스템 계류 법안")
+
+
+def previous_sections(md):
+    """직전 md 를 {기관명: [항목, ...]} 으로 읽고, 항목마다 언제 수집했는지 앞에 적는다."""
+    m = re.search(r"\(\d{4}-(\d{2})-(\d{2}) 기준\)", md)
+    label = f"({int(m.group(1))}월 {int(m.group(2))}일 수집) " if m else "(지난 수집) "
+    out, cur = {}, None
+    for line in md.split("\n"):
+        if line.startswith("## "):
+            cur = line[3:].strip()
+            out[cur] = []
+        elif line.startswith("- ") and cur and not is_guide(line):
+            kept = re.match(r"- \((\d+월 \d+일|지난) 수집\) ", line)
+            out[cur].append(line if kept else "- " + label + line[2:])
+    return out
+
+
+def keep_previous(sections, old_md):
+    """이번에 제목을 하나도 못 가져온 기관은 직전 자료를 수집일과 함께 유지한다."""
+    old = previous_sections(old_md)
+    result = []
+    for name, items in sections:
+        if all(is_guide(i) for i in items) and old.get(name):
+            print(f"  [INFO] {name}: 수집 실패, 지난 자료 유지")
+            items = old[name]
+        result.append((name, items))
+    return result
+
+
 # ── md 생성 ───────────────────────────────────────────────────────────────────
 
-def build_md():
+def build_md(old_md=""):
     print(f"[{TODAY_STR}] 게시판 수집 시작...")
     sections = [
         ("국회", get_assembly()),
@@ -321,6 +355,7 @@ def build_md():
         ("경기도청", get_gg_province()),
         ("경기도교육청", get_goe()),
     ]
+    sections = keep_previous(sections, old_md)
     body = "\n\n".join(f"## {name}\n" + "\n".join(items) for name, items in sections)
 
     # 메인 '주요 이슈': 기관별 첫 항목을 태그와 함께(원문 링크 유지) 뽑아온다
@@ -364,7 +399,11 @@ if __name__ == "__main__":
     md_path = os.path.normpath(
         os.path.join(os.path.dirname(__file__), "..", "정당정책_오늘내용.md")
     )
-    content = build_md()
+    old_md = ""
+    if os.path.exists(md_path):
+        with open(md_path, encoding="utf-8") as f:
+            old_md = f.read()
+    content = build_md(old_md)
     with open(md_path, "w", encoding="utf-8") as f:
         f.write(content + "\n")
     print(f"[OK] 갱신 완료 -> {md_path}")
