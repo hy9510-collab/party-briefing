@@ -30,7 +30,7 @@ jobs:
           git add org_auto.js
           git diff --cached --quiet && exit 0
           git commit -m "auto: 조직 정보 갱신"
-          git pull --rebase origin main
+          git pull --rebase origin ${{ github.ref_name }}
           git push
 
   # GitHub 서버에 따라 국내 정부 사이트 접속이 막히므로, 실패한 출처가 있으면 새 서버에서 한 번 더 시도
