@@ -463,7 +463,7 @@ function renderGyeonggi() {
     </div>`;
   };
   const ggNote = newTerm
-    ? "시장·군수·슬로건은 2026-07-06 기준 민선9기입니다. 재선 단체장은 새 임기의 시정 슬로건을, 새로 취임한 단체장은 취임식에서 밝힌 민선9기 구호를 각 시·군 홈페이지에서 확인해 넣었습니다. 아직 새 슬로건을 공표하지 않은 일부(평택 등)는 비워 두었습니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘). 인구는 행정안전부 주민등록인구 " + g.popAsof + " 기준이고, 의원 명단은 당선인 기준이라 이후 사퇴·탈당은 반영되지 않습니다."
+    ? "시장·군수는 민선9기, 슬로건은 2026-12-29 기준입니다. 각 시·군 누리집과 언론 보도를 확인해 바뀐 곳을 고쳤고, 새 문구를 찾지 못한 곳은 7월에 확인한 문구를 그대로 두었습니다. 평택 등 별도 슬로건이 확인되지 않은 곳은 시정 비전입니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘). 인구는 행정안전부 주민등록인구 " + g.popAsof + " 기준이고, 의원 명단은 당선인 기준이라 이후 사퇴·탈당은 반영되지 않습니다."
     : g.note;
   view.innerHTML = `<div class="detail" style="--c:${g.color}">
       <button class="back" onclick="location.hash='#gyeonggi-org'">← 경기도 조직</button>
@@ -534,6 +534,7 @@ function renderGgCouncil() {
   const councilCard = name => {
     const d = C[name];
     const b = d && d.basic;
+    const slogan = (window.GG_COUNCIL_SLOGAN || {})[name];
     const body = b
       ? `<div class="cc-total">총 ${total(b)}명</div><div class="cc-seats">${seatStr(b)}</div>`
       : `<div class="cc-lead muted">의석 자료 확인 중</div>`;
@@ -541,6 +542,7 @@ function renderGgCouncil() {
         <div class="gg-name">${esc(name)}의회</div>
         ${leadLine(name)}
         ${body}
+        ${slogan ? `<div class="gg-slogan">“${esc(slogan)}”</div>` : ""}
       </div></div>`;
   };
   const grid = region => `<div class="gg-grid">${g.cities.filter(c => c.region === region).map(c => councilCard(c.name)).join("")}</div>`;
@@ -554,7 +556,7 @@ function renderGgCouncil() {
       ${grid("남")}
       <div class="sec-title">경기북부 시·군의회 <span class="gt-count">${cnt("북")}곳</span></div>
       ${grid("북")}
-      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부)에서 출발해, 업데이트 버튼을 누르면 국회도서관 지방의정포털의 현직 의원 수로 고칩니다. 시·군의회는 지역구+비례 전체, 경기도의회(상단)는 지역구 도의원 합산입니다. 의장단은 ${window.ORG_ASOF || ""} 기준으로 각 의회·지역 언론 보도를 확인했습니다. 안양시의회는 법원 결정으로 의장 직무가 정지돼 부의장이 직무를 대행합니다.</p>
+      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부)에서 출발해, 업데이트 버튼을 누르면 국회도서관 지방의정포털의 현직 의원 수로 고칩니다. 모두 지역구와 비례대표를 합한 수입니다. 의장단은 ${window.ORG_ASOF || ""} 기준으로 각 의회·지역 언론 보도를 확인했습니다. 안양시의회는 법원 결정으로 의장 직무가 정지돼 부의장이 직무를 대행합니다. 슬로건은 2026-12-29 각 의회 누리집에 게시된 문구입니다(하남·이천은 언론 보도). 성남·평택·안양·의왕·양평·남양주는 게시된 슬로건을 확인하지 못했습니다.</p>
     </div>`;
   foot.innerHTML = "정당별 의석수는 선관위 당선인 명부와 지방의정포털 현직 의원 기준(민선9기). · 의장단은 " + (window.ORG_ASOF || "") + " 기준.";
 }
