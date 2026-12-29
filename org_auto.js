@@ -1,16 +1,17 @@
 // 자동 생성 파일: '조직 정보 업데이트' 버튼을 누르면 scraper/update_org.py 가 덮어씁니다. 직접 고치지 마세요.
 window.ORG_AUTO = {
- "checked": "2026-12-29 16:15",
+ "checked": "2026-12-29 16:43",
  "sources": [
   {
    "name": "시·도의회 의장",
    "ok": true,
-   "hold": []
+   "hold": [
+    "경상북도의회 의장"
+   ]
   },
   {
    "name": "국회 상임위원장",
-   "ok": true,
-   "hold": []
+   "ok": false
   },
   {
    "name": "정부",
@@ -50,7 +51,10 @@ window.ORG_AUTO = {
   {
    "name": "교육감",
    "ok": true,
-   "hold": []
+   "hold": [
+    "대전광역시 교육감 성향(보수/중도)",
+    "세종특별자치시 교육감 성향(중도보수/중도)"
+   ]
   },
   {
    "name": "경기 시장·군수",
@@ -59,13 +63,11 @@ window.ORG_AUTO = {
   },
   {
    "name": "지방의회 의석",
-   "ok": true,
-   "hold": []
+   "ok": false
   },
   {
    "name": "경기 시·군 인구",
-   "ok": true,
-   "hold": []
+   "ok": false
   }
  ],
  "items": [
