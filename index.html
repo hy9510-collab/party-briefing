@@ -16,6 +16,15 @@
   .update-btn { background: #3a6df0; color: #fff; padding: 9px 14px; font-size: 14px; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; white-space: nowrap; }
   .update-btn:hover { background: #2f5bd0; }
   .update-btn:disabled { background: #9bb4ef; cursor: default; }
+  .update-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .update-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+  .update-msg { font-size: 13px; color: #555; line-height: 1.5; }
+  .pw-dialog { margin: auto; border: none; border-radius: 14px; padding: 22px; width: min(320px, 90vw); }
+  .pw-dialog::backdrop { background: rgba(0,0,0,.45); }
+  .pw-dialog label { font-size: 14px; font-weight: 600; }
+  .pw-dialog input { display: block; width: 100%; margin-top: 8px; padding: 10px; font-size: 16px; border: 1px solid #ccd; border-radius: 8px; }
+  .pw-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .pw-actions [type=button] { background: none; border: none; padding: 9px 12px; font-size: 14px; cursor: pointer; }
   header .subtitle { color: #555; font-size: 14.5px; margin: 6px 0 2px; line-height: 1.5; }
   header .date { color: #666; font-size: 14px; margin: 4px 0 2px; }
   header .updated { color: #999; font-size: 12px; margin-bottom: 18px; }
@@ -237,7 +246,7 @@
   .print-btn:hover { background: #e2e7f0; }
   @media print {
     body { background: #fff; padding: 0; }
-    .update-btn, .back, .reload, .print-btn, .act-row, .all-more, .boards { display: none !important; }
+    .update-bar, .back, .reload, .print-btn, .act-row, .all-more, .boards { display: none !important; }
     .detail, .all-sec, .pcard { box-shadow: none; }
     a.inline, a.title-home { color: #000; text-decoration: none; }
   }
@@ -249,7 +258,6 @@
     <header>
       <div class="top-row">
         <h1>한눈에 보는 정부·국회·경기</h1>
-        <button id="updateBtn" class="update-btn">🔄 지금 업데이트</button>
       </div>
       <p class="subtitle">대통령실·정부·국회·정당과 경기도 조직·정책 소식을 매일 한 곳에서</p>
       <p class="date" id="date"></p>
@@ -262,6 +270,8 @@
 <script src="data.js?v=93"></script>
 <script src="council.js?v=89"></script>
 <script src="metro.js?v=91"></script>
+<script src="org_auto.js"></script>
+<script src="update-button.js?v=1"></script>
 <script src="app.js?v=90"></script>
 </body>
 </html>
