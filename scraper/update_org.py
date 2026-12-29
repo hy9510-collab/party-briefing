@@ -52,11 +52,19 @@ COUNCIL_ID.update({n: f"031{i:03}" for i, n in enumerate(
 
 
 # ── 가져오기 ──
+BLOCKED = set()  # 접속이 막힌 사이트. GitHub 서버의 위치에 따라 국내 정부 사이트가 통째로 막히며, 기다려도 풀리지 않는다
+
+
 def request(method, url, **kw):
-    for _ in range(5):
+    host = url.split("/")[2]
+    for n in range(5):
+        if host in BLOCKED:
+            raise RuntimeError(f"접속이 막힌 사이트: {host}")
         try:
-            r = requests.request(method, url, headers=UA, timeout=20, **kw)
+            r = requests.request(method, url, headers=UA, timeout=(8, 20), **kw)
         except (requests.ConnectionError, requests.Timeout) as e:
+            if isinstance(e, requests.ConnectTimeout) and n >= 2:
+                BLOCKED.add(host)
             print(f"  [재시도] {e.__class__.__name__}: {url}")
             time.sleep(2)
             continue
@@ -489,6 +497,9 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("// 자동 생성 파일: '조직 정보 업데이트' 버튼을 누르면 scraper/update_org.py 가 덮어씁니다. 직접 고치지 마세요.\n"
                 f"window.ORG_AUTO = {body};\n")
+    if os.environ.get("GITHUB_OUTPUT"):  # 실패한 출처가 있으면 워크플로가 다른 서버에서 한 번 더 시도한다
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"failed={sum(not s['ok'] for s in sources)}\n")
     print(f"[완료] 출처 {sum(s['ok'] for s in sources)}/{len(sources)}곳 확인, 달라진 항목 {len(items)}건")
 
 

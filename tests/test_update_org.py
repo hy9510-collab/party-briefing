@@ -92,6 +92,20 @@ class T(unittest.TestCase):
         table = '"행정구역","총인구수"\n"경기도  (4100000000)","13,784,340"\n"경기도 수원시 (4111000000)","1,186,468"\n"경기도 수원시 장안구 (4111100000)","269,675"\n"경기도 양평군 (4183000000)","126,000"'
         self.assertEqual(u.population(table), {"수원시": 1186468, "양평군": 126000})
 
+    def test_blocked_site_is_skipped(self):
+        calls = []
+        def fake(*a, **k):
+            calls.append(a)
+            raise u.requests.ConnectTimeout()
+        saved, u.requests.request, sleep, u.time.sleep = u.requests.request, fake, u.time.sleep, lambda _: None
+        try:
+            for _ in range(2):
+                with self.assertRaises(RuntimeError):
+                    u.request("GET", "https://blocked.example/a")
+        finally:
+            u.requests.request, u.time.sleep = saved, sleep
+        self.assertEqual(len(calls), 3)
+
     def test_person(self):
         self.assertEqual([u.person(x) for x in ("[[이재준 (1965년)|이재준]](수석)", "''공석''", "", "2026")], ["이재준", "공석", None, None])
 
