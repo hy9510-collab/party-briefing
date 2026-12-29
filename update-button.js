@@ -5,6 +5,19 @@ const UPDATE_PAGES = {
   "": ["briefing", "org"], briefings: ["briefing"],
   org: ["org"], metro: ["org"], "gyeonggi-org": ["org"], gyeonggi: ["org"], "gyeonggi-edu": ["org"], "gg-council": ["org"],
 };
+// 조직 버튼이 이 페이지에서 실제로 확인하는 범위 (scraper/update_org.py와 맞출 것)
+const ORG_SCOPE = {
+  "": "단체장·장관·정당 지도부 등 현직자를 확인합니다.",
+  org: "비서실장·총리·장관·국회의장단·상임위원장·정당 지도부를 확인합니다. 차관·위원회·약력은 확인하지 않습니다.",
+  metro: "시·도지사와 교육감을 확인합니다. 의회 의장단과 의석은 확인하지 않습니다.",
+  "gyeonggi-org": "도지사·교육감·시장·군수를 확인합니다. 의회 의장단과 의석은 확인하지 않습니다.",
+  gyeonggi: "도지사와 시장·군수를 확인합니다. 의원 명단·슬로건·인구는 확인하지 않습니다.",
+  "gyeonggi-edu": "교육감을 확인합니다. 교육지원청 목록은 확인하지 않습니다.",
+  "gg-council": "이 페이지의 의장단과 의석은 자동으로 확인할 곳이 없어, 버튼을 눌러도 바뀌지 않습니다.",
+  president: "비서실장을 확인합니다.",
+  government: "국무총리와 장관을 확인합니다. 차관과 약력은 확인하지 않습니다.",
+  assembly: "국회의장단과 상임위원장을 확인합니다.",
+};
 const updateState = {}; // scope → { busy, msg }
 
 function mountUpdateBar(id) {
@@ -17,6 +30,12 @@ function mountUpdateBar(id) {
     row.innerHTML = `<button class="update-btn" data-scope="${scope}"></button><span class="update-msg" role="status" data-msg="${scope}"></span>`;
     row.firstChild.addEventListener("click", () => runUpdate(scope));
     bar.append(row);
+    if (scope === "org") {
+      const note = document.createElement("p");
+      note.className = "update-scope";
+      note.textContent = ORG_SCOPE[id] || "당대표·원내대표·최고위원을 확인합니다.";
+      bar.append(note);
+    }
   }
   (view.querySelector(".detail") || view).prepend(bar);
   scopes.forEach(paintUpdate);
@@ -75,7 +94,7 @@ async function runUpdate(scope) {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope, password }),
     });
     sessionStorage.setItem("updatePassword", password); // 이 탭을 닫으면 지워짐
-    setUpdate(scope, true, "공식 사이트에서 자료를 가져오는 중입니다. 보통 1~3분 걸립니다.");
+    setUpdate(scope, true, "자료를 가져오는 중입니다. 보통 1~3분 걸립니다.");
     const run = await waitForRun(scope, previousRunId);
     if (run.conclusion !== "success") throw new Error("자료를 가져오지 못했습니다. 기존 자료는 그대로 있습니다.");
     setUpdate(scope, true, "자료를 가져왔습니다. 사이트에 반영되면 화면을 새로 고칩니다.");
