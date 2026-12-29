@@ -4,7 +4,7 @@
 // 데이터 기준: 시·도지사·교육감·의회 원구성은 지역 언론 및 각 의회 공식 보도 교차확인.
 //   정당 코드: 민=더불어민주당, 국=국민의힘, 조국=조국혁신당, 진=진보당, 무=무소속.
 //   교육감은 정당이 없는 선출직이라 색을 넣지 않습니다.
-//   일부 미확정 항목(부산 제2부의장·강원 부의장·전남광주통합 공식 홈 등)은 '확인 중'으로 표기.
+//   일부 미확정 항목(강원 부의장·전남광주통합 공식 홈 등)은 '확인 중'으로 표기.
 window.METRO = [
   { name: "서울특별시", home: "https://www.seoul.go.kr", gov: "오세훈", govP: "국",
     edu: "정근식", eduUrl: "https://www.sen.go.kr",
@@ -14,7 +14,7 @@ window.METRO = [
   { name: "부산광역시", home: "https://www.busan.go.kr", gov: "전재수", govP: "민",
     edu: "김석준", eduUrl: "https://www.pen.go.kr",
     council: { name: "부산광역시의회", home: "https://council.busan.go.kr", chair: ["강무길", "국"],
-      vice: [["송상조", "국"]], viceNote: "제2부의장 공석(선출 예정)", committees: 7, seats: { 국: 37, 민: 11 } } },
+      vice: [["송상조", "국"], ["윤태한", "국"]], committees: 7, seats: { 국: 37, 민: 11 } } },
 
   { name: "대구광역시", home: "https://www.daegu.go.kr", gov: "추경호", govP: "국",
     edu: "강은희", eduUrl: "https://www.dge.go.kr",
