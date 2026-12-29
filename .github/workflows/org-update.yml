@@ -1,0 +1,28 @@
+name: 조직 정보 갱신 (버튼)
+
+# 예약 실행 없음: 사이트의 '조직 정보 업데이트' 버튼(api/update.js)이나 Actions 화면에서만 실행
+on:
+  workflow_dispatch:
+
+concurrency: org-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests
+      - name: 조직 정보 수집
+        run: python scraper/update_org.py
+      - name: 변경사항 커밋 & 푸시
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add org_auto.js
+          git diff --cached --quiet && exit 0
+          git commit -m "auto: 조직 정보 갱신"
+          git pull --rebase origin main
+          git push

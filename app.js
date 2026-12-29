@@ -662,6 +662,11 @@ function renderBriefings() {
 
 function route() {
   const id = location.hash.replace("#", "");
+  renderPage(id);
+  mountUpdateBar(id);
+}
+
+function renderPage(id) {
   if (id === "org") { renderOrg(); window.scrollTo(0, 0); return; }
   if (id === "gyeonggi") { renderGyeonggi(); window.scrollTo(0, 0); return; }
   if (id === "gyeonggi-edu") { renderGyeonggiEdu(); window.scrollTo(0, 0); return; }
@@ -684,18 +689,6 @@ function showUpdated() {
   if (el) el.textContent = `${COLLECTED ? `보도자료 수집: ${COLLECTED} · ` : ""}자동 갱신: 매일 오전 8시`;
 }
 
-const updateBtn = document.getElementById("updateBtn");
-if (updateBtn) {
-  updateBtn.addEventListener("click", async () => {
-    updateBtn.disabled = true;
-    updateBtn.textContent = "불러오는 중…";
-    await loadDaily();
-    route();
-    showUpdated();
-    updateBtn.textContent = "🔄 지금 업데이트";
-    updateBtn.disabled = false;
-  });
-}
-
+applyOrgAuto(window.ORG_AUTO, window);
 window.addEventListener("hashchange", route);
 (async () => { await loadDaily(); route(); showUpdated(); })();
