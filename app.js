@@ -5,6 +5,7 @@ document.getElementById("date").textContent =
   new Date().toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
 
 let DAILY = {}; // { 정당명: [항목, ...] }
+let COLLECTED = ""; // 자료를 실제로 수집한 시각(md 머리말)
 
 function esc(s) { return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function linkify(s) {
@@ -55,7 +56,11 @@ function splitItems(items) {
 async function loadDaily() {
   try {
     const res = await fetch("정당정책_오늘내용.md?_=" + Date.now(), { cache: "no-store" });
-    if (res.ok) DAILY = parseDaily(await res.text());
+    if (res.ok) {
+      const md = await res.text();
+      DAILY = parseDaily(md);
+      COLLECTED = (md.match(/^> 수집 시각: (.+)$/m) || md.match(/\((\d{4}-\d{2}-\d{2}) 기준\)/) || [])[1] || "";
+    }
   } catch { DAILY = {}; }
 }
 
@@ -92,7 +97,7 @@ function renderHome() {
     </div>`;
 
   view.innerHTML = hero + tiles;
-  foot.innerHTML = "각 메뉴를 누르면 자세한 정보와 그날의 자료가 나옵니다. · 지도부 정보 기준일 2026-06-19";
+  foot.innerHTML = "각 메뉴를 누르면 자세한 정보와 그날의 자료가 나옵니다. · 중앙 조직·지도부 정보 기준일 " + (window.ORG_ASOF || "");
 }
 
 // ── 상세 화면: 한 정당 ──
@@ -146,7 +151,7 @@ function renderGovernment(g) {
   const itemHtml = m => `
     <div class="gov-item">
       <div class="dept"><a class="dept-home" href="${homeOf(m.url)}">${esc(m.dept)}</a><span class="loc-tag loc-${locKey(m.loc)}">${esc(m.loc)}</span></div>
-      <div class="minister">장관 · ${esc(m.name)}${m.since ? ` <span class="since">취임 ${esc(m.since)}</span>` : ""}</div>
+      <div class="minister">장관 · ${esc(m.name)}${m.since ? ` <span class="since">임명 ${esc(m.since)}</span>` : ""}</div>
       ${m.prev ? `<div class="prev">${esc(m.prev)}</div>` : ""}
       ${(m.vice && m.vice.length) ? `<div class="vice">${m.vice.map(v => `<span class="vice-row"><b>${esc(v.r)}</b> ${esc(v.n)}${v.p ? ` <span class="vice-prev">${esc(v.p)}</span>` : ""}</span>`).join("")}</div>` : `<div class="vice muted">차관 · 확인 필요</div>`}
       <a class="dept-link" href="${m.url}">소식·보도자료 →</a>
@@ -195,7 +200,7 @@ function renderGovernment(g) {
       ${schedHtml}
       <button class="reload" onclick="refresh()">새로고침</button>
     </div>`;
-  foot.innerHTML = "장관 명단·소재지는 이재명 정부 기준이며 개각 진행 중이라 일부 바뀔 수 있습니다.";
+  foot.innerHTML = "장관·차관 명단은 " + (window.ORG_ASOF || "") + " 기준입니다. 이후 인사는 반영되지 않았을 수 있습니다.";
 }
 
 // ── 상세 화면: 국회 (회의 일정 + 이슈 안건) ──
@@ -549,9 +554,9 @@ function renderGgCouncil() {
       ${grid("남")}
       <div class="sec-title">경기북부 시·군의회 <span class="gt-count">${cnt("북")}곳</span></div>
       ${grid("북")}
-      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부) 기준입니다. 시·군의회는 지역구+비례 전체, 경기도의회(상단)는 지역구 도의원 합산입니다. 의장단은 2026년 6~7월 각 의회 개원·지역 언론 기준으로 확정된 곳만 표기했으며, 원구성 진행 중인 3곳(고양·안양·남양주)은 '선출 진행 중'으로 표시했습니다.</p>
+      <p class="note">정당별 의석수는 2026-06-03 제9회 지방선거 당선인(중앙선거관리위원회 명부) 기준입니다. 시·군의회는 지역구+비례 전체, 경기도의회(상단)는 지역구 도의원 합산입니다. 의장단은 ${window.ORG_ASOF || ""} 기준으로 각 의회·지역 언론 보도를 확인했습니다. 안양시의회는 법원 결정으로 의장 직무가 정지돼 부의장이 직무를 대행합니다.</p>
     </div>`;
-  foot.innerHTML = "정당별 의석수는 선관위 당선인 명부 기준(민선9기). · 의장단은 2026년 6~7월 각 의회·지역 언론 기준(확정된 곳만 표기).";
+  foot.innerHTML = "정당별 의석수는 선관위 당선인 명부 기준(민선9기). · 의장단은 " + (window.ORG_ASOF || "") + " 기준.";
 }
 
 // ── 상세 화면: 전국 광역시·도 조직 (한 페이지 카드 모아보기) ──
@@ -675,9 +680,8 @@ function route() {
 async function refresh() { await loadDaily(); route(); }
 
 function showUpdated() {
-  const t = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
   const el = document.getElementById("updated");
-  if (el) el.textContent = `모든 자료 최신으로 불러온 시각: ${t} · 자동 갱신: 매일 오전 9시`;
+  if (el) el.textContent = `${COLLECTED ? `보도자료 수집: ${COLLECTED} · ` : ""}자동 갱신: 매일 오전 8시`;
 }
 
 const updateBtn = document.getElementById("updateBtn");

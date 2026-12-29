@@ -1,32 +1,59 @@
 name: 매일 브리핑 자동 갱신
 
+# 보도자료·브리핑(정당정책_오늘내용.md)만 갱신합니다.
+# 조직 정보(data.js·council.js·metro.js)는 이 작업이 건드리지 않습니다.
+
 on:
   schedule:
-    # 매일 오전 7시 30분 KST (= 전날 22:30 UTC)
-    - cron: "30 22 * * *"
-  workflow_dispatch:   # 수동 실행 버튼도 제공
+    # 목표: 매일 오전 8시(한국시간) 전에 게시.
+    # GitHub 예약 실행이 몇 시간씩 늦어서 전날 저녁부터 여러 번 예약하고,
+    # 일찍 시작된 실행이 오전 7시 50분까지 기다렸다가 수집합니다(scraper/schedule_gate.py).
+    - cron: "23 9-21/2 * * *"   # 한국시간 18:23부터 다음 날 06:23까지 2시간마다
+    - cron: "43 22 * * *"       # 한국시간 07:43
+  workflow_dispatch:   # 수동 실행은 기다리지 않고 바로 수집
 
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 355
     permissions:
       contents: write   # 파일 커밋에 필요
+      actions: read     # 먼저 기다리는 실행이 있는지 확인
 
     steps:
       - name: 코드 내려받기
         uses: actions/checkout@v4
 
+      - name: 오전 8시에 맞춰 대기
+        id: gate
+        run: python3 scraper/schedule_gate.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
       - name: Python 의존성 설치
+        if: steps.gate.outputs.action == 'run'
         run: pip install requests beautifulsoup4
 
       - name: 게시판 스크래핑 & md 갱신
-        run: python scraper/update_briefing.py
+        if: steps.gate.outputs.action == 'run'
+        run: |
+          # 기다리는 동안 바뀐 내용을 먼저 받는다
+          git pull --ff-only origin "$GITHUB_REF_NAME"
+          python scraper/update_briefing.py
 
       - name: 변경사항 커밋 & 푸시
+        if: steps.gate.outputs.action == 'run'
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add 정당정책_오늘내용.md
           # 변경이 없으면 커밋하지 않음
-          git diff --cached --quiet || git commit -m "auto: $(date +'%Y-%m-%d') 브리핑 갱신"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "auto: $(TZ=Asia/Seoul date +'%Y-%m-%d') 브리핑 갱신"
+          # 그 사이 다른 커밋이 올라왔으면 합쳐서 다시 푸시(브리핑 파일은 방금 수집한 것을 사용)
+          for i in 1 2 3; do
+            git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            git fetch --unshallow origin "$GITHUB_REF_NAME" || git fetch origin "$GITHUB_REF_NAME"
+            git rebase -X theirs FETCH_HEAD
+          done
+          exit 1

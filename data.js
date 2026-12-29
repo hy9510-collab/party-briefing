@@ -1,5 +1,6 @@
 // 정당별 고정 정보(지도부·게시판 링크). 지도부 변동 시 이 파일만 고치면 됩니다.
-// 기준일: 2026-08-03 (22대 후반기 국회 원구성 완료 7-23, 조국혁신당 전대 7-25 반영)
+// 기준일: 2026-12-29 (공식 발표·언론 보도로 확인). 화면의 기준일 문구는 아래 ORG_ASOF 를 씁니다.
+window.ORG_ASOF = "2026-12-29";
 // 대통령실(정당 아님) — 지도부 표 대신 기관 자료만 보여줍니다.
 window.PRESIDENT = {
   id: "president",
@@ -7,23 +8,23 @@ window.PRESIDENT = {
   color: "#1a4f8a",
   home: "https://www.president.go.kr/",
   head: "이재명 (제21대 대통령)",
-  chief: "강훈식 (비서실장, 2025-06-04 임명)",
-  chiefPrev: "前 국회의원 3선(충남 아산을) · 前 이재명 대선캠프 전략기획본부장",
+  chief: "임광현 (비서실장, 2026-10-14 임명)",
+  chiefPrev: "前 국세청장(이재명 정부 초대) · 前 제22대 국회의원",
   // 대통령 직속 위원회·자문기구 (2026-06 기준 총 19개). 아래는 공개 확인된 명단.
   // 자문회의·일부 위원회는 의장/위원장이 대통령이라 실질 수장(부의장·부위원장)을 head로 표기.
   committeesNote: "대통령 직속 기구는 총 19개(자문회의 3 + 위원회 16). 아래는 공개 자료로 확인된 명단이며, 나머지는 확인되는 대로 채웁니다. 자문회의는 의장이 대통령이라 실질 수장(부의장)을 적었습니다.",
   advisoryCouncils: [
-    { name: "민주평화통일자문회의", head: "수석부의장 공석 (이해찬 前 수석부의장 2026-01 별세)", url: "https://www.puac.go.kr/" },
+    { name: "민주평화통일자문회의", head: "수석부의장 강창일 (前 주일대사·국회의원, 2026-04-16 임명)", url: "https://www.puac.go.kr/" },
     { name: "국민경제자문회의", head: "부의장 김성식 (前 국회의원)", url: "https://www.neac.go.kr/" },
     { name: "국가과학기술자문회의", head: "부의장 이경수 (前 국가핵융합연구소장)", url: "https://www.pacst.go.kr/" }
   ],
   committees: [
-    { name: "국가인공지능전략위원회", head: "부위원장 하정우 (前 대통령실 AI미래기획수석)", url: "https://www.aikorea.go.kr/" },
+    { name: "국가인공지능전략위원회", head: "부위원장 하정우 (前 대통령실 AI미래기획수석, 2026-08 임명)", url: "https://www.aikorea.go.kr/" },
     { name: "기본사회위원회", head: "부위원장 강남훈 (의장=대통령)", url: "" },
-    { name: "대중문화교류위원회", head: "공동위원장 최휘영(문체부 장관)·박진영(JYP)", url: "https://www.mcst.go.kr/kor/s_notice/press/pressList.jsp" },
+    { name: "대중문화교류위원회", head: "공동위원장 문체부 장관(강유정)·박진영(JYP)", url: "https://www.mcst.go.kr/kor/s_notice/press/pressList.jsp" },
     { name: "경제사회노동위원회", head: "위원장 김지형", url: "https://www.eslc.go.kr/" },
-    { name: "저출산고령사회위원회", head: "부위원장 김진오 (前 CBS 사장)", url: "https://www.betterfuture.go.kr/" },
-    { name: "국민통합위원회", head: "위원장 이석연", url: "https://www.k-cohesion.go.kr/" }
+    { name: "인구전략위원회", head: "부위원장 김진오 (前 CBS 사장) · 2026-09-10 저출산고령사회위원회에서 개편", url: "https://www.betterfuture.go.kr/" },
+    { name: "국민통합위원회", head: "위원장 공석 (이석연 前 위원장 2026-09 퇴임)", url: "https://www.k-cohesion.go.kr/" }
   ],
   boards: [
     { label: "브리핑 (1순위)", url: "https://www.president.go.kr/briefings" },
@@ -33,7 +34,7 @@ window.PRESIDENT = {
   ]
 };
 
-// 정부(내각) — 국무총리 + 정부부처 장관·소재지. 기준: 이재명 정부(2026-06 개각 진행 중이라 일부 유동적)
+// 정부(내각) — 국무총리 + 정부부처 장관·소재지. 기준: 2026-12-29 (since = 임명 재가일 또는 취임일)
 window.GOVERNMENT = {
   id: "government",
   name: "정부 (내각)",
@@ -42,32 +43,32 @@ window.GOVERNMENT = {
   pm: "한성숙 (국무총리, 2026-07-02 취임)",
   pmPrev: "前 중소벤처기업부 장관 · 前 네이버 대표 · 이재명 정부 2번째 총리(국회 인준 2026-06-30, 20년 만의 두 번째 여성 총리)",
   pmLoc: "세종",
-  note: "정부조직 개편 반영: 기획재정부 → 재정경제부+기획예산처 / 환경부 → 기후에너지환경부 / 여성가족부 → 성평등가족부 / 산업통상자원부 → 산업통상부. 개각 진행 중이라 일부 장관·소재지는 바뀔 수 있습니다.",
+  note: "정부조직 개편 반영: 기획재정부 → 재정경제부+기획예산처 / 환경부 → 기후에너지환경부 / 여성가족부 → 성평등가족부 / 산업통상자원부 → 산업통상부. 2026년 9월·11월·12월 개각을 반영했습니다(2026-12-29 기준). 교육부는 장관 공석으로 차관이 직무를 대행합니다.",
   // 부처는 아니지만 총리를 보좌하는 핵심 사무기구 — 부처 목록 위에 별도 카드로 표시
   pmOffices: [
     { dept: "국무조정실·국무총리비서실", role: "정부 정책 조정·총괄 / 국무총리 보좌 (한 누리집 운영)", loc: "세종", url: "https://www.opm.go.kr/" }
   ],
   ministers: [
-    { dept: "재정경제부", name: "구윤철", prev: "前 국무조정실장", loc: "세종", since: "2026-01-02", vice: [{ r: "1차관", n: "이형일", p: "前 통계청장·기재부 차관보" }, { r: "2차관", n: "허장", p: "前 수출입은행 ESG위원장·IMF 상임이사" }], url: "https://www.moef.go.kr/nw/nes/nesdtaList.do" },
-    { dept: "기획예산처", name: "박홍근", prev: "더불어민주당 의원·前 원내대표", loc: "세종", since: "2026-03-25", vice: [{ r: "차관", n: "임기근", p: "前 기획재정부 2차관·조달청장" }], url: "https://www.korea.kr/briefing/pressReleaseList.do" },
+    { dept: "재정경제부", name: "이형일", prev: "前 재정경제부 1차관·통계청장 · 경제부총리 겸임", loc: "세종", since: "2026-09-22", vice: [{ r: "1차관", n: "권대영", p: "前 금융위원회 부위원장" }, { r: "2차관", n: "허장", p: "前 수출입은행 ESG위원장·IMF 상임이사" }], url: "https://www.moef.go.kr/nw/nes/nesdtaList.do" },
+    { dept: "기획예산처", name: "박홍근", prev: "더불어민주당 의원·前 원내대표", loc: "세종", since: "2026-03-25", vice: [{ r: "차관", n: "조용범", p: "前 기획예산처 예산실장" }], url: "https://www.korea.kr/briefing/pressReleaseList.do" },
     { dept: "과학기술정보통신부", name: "배경훈", prev: "前 LG AI연구원장", loc: "세종", since: "2025-10-01", vice: [{ r: "1차관", n: "구혁채", p: "前 과기정통부 기획조정실장" }, { r: "2차관", n: "류제명", p: "前 과기정통부 네트워크정책실장" }], url: "https://www.msit.go.kr/bbs/list.do?sCode=user&mPid=112&mId=113" },
-    { dept: "교육부", name: "최교진", prev: "前 세종특별자치시교육감", loc: "세종", since: "2025-10-01", vice: [{ r: "차관", n: "최은옥", p: "前 교육부 고등교육정책실장" }], url: "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe" },
-    { dept: "외교부", name: "조현", prev: "前 외교부 제1차관", loc: "서울", since: "2025-07-18", vice: [{ r: "1차관", n: "박윤주", p: "前 주아세안대표부 공사" }, { r: "2차관", n: "김진아", p: "前 한국외대 교수·UN 군축자문위원" }], url: "https://www.mofa.go.kr/www/brd/m_4080/list.do" },
-    { dept: "통일부", name: "정동영", prev: "前 통일부 장관·5선 의원", loc: "서울", since: "2025-07-25", vice: [{ r: "차관", n: "김남중", p: "前 통일부 남북회담본부 상임위원" }], url: "https://www.unikorea.go.kr/unikorea/news/release/" },
-    { dept: "법무부", name: "정성호", prev: "더불어민주당 5선 의원", loc: "과천", since: "2025-07-18", vice: [{ r: "차관", n: "이진수", p: "前 대검 형사부장·서울북부지검장" }], url: "https://www.moj.go.kr/moj/221/subview.do" },
-    { dept: "국방부", name: "안규백", prev: "더불어민주당 의원·前 국회 국방위원장", loc: "서울(용산)", since: "2025-07-25", vice: [{ r: "차관", n: "이두희", p: "前 육군 미사일전략사령관·1군단장" }], url: "https://www.mnd.go.kr/cop/kookbangNews/kookbangNewsList.do?siteId=mnd&id=mnd_020500000000" },
-    { dept: "행정안전부", name: "윤호중", prev: "더불어민주당 5선 의원·前 원내대표", loc: "세종", since: "2025-07-19", vice: [{ r: "차관", n: "김민재", p: "前 행정안전부 차관보" }, { r: "재난안전관리본부장", n: "김광용", p: "前 행안부 자연재난실장(차관급)" }], url: "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardList.do?bbsId=BBSMSTR_000000000008" },
+    { dept: "교육부", name: "공석 (최은옥 차관 직무대행)", prev: "최교진 前 장관 2026-11-22 사임(수능 관리 책임), 후임 미지명", loc: "세종", since: "", vice: [{ r: "차관", n: "최은옥", p: "前 교육부 고등교육정책실장" }], url: "https://www.moe.go.kr/boardCnts/listRenew.do?boardID=294&m=020402&s=moe" },
+    { dept: "외교부", name: "임웅순", prev: "前 국가안보실 2차장", loc: "서울", since: "2026-12-17", vice: [{ r: "1차관", n: "박윤주", p: "前 주아세안대표부 공사" }, { r: "2차관", n: "김진아", p: "前 한국외대 교수·UN 군축자문위원" }], url: "https://www.mofa.go.kr/www/brd/m_4080/list.do" },
+    { dept: "통일부", name: "홍익표", prev: "前 대통령비서실 정무수석·前 더불어민주당 원내대표", loc: "서울", since: "2026-12-19", vice: [{ r: "차관", n: "김남중", p: "前 통일부 남북회담본부 상임위원" }], url: "https://www.unikorea.go.kr/unikorea/news/release/" },
+    { dept: "법무부", name: "이용철", prev: "前 방위사업청장", loc: "과천", since: "2026-11-27", vice: [{ r: "차관", n: "서정민", p: "前 서울동부지방공소청장" }], url: "https://www.moj.go.kr/moj/221/subview.do" },
+    { dept: "국방부", name: "강신철", prev: "예비역 대장·前 한미연합사 부사령관·前 주사우디아라비아 대사", loc: "서울(용산)", since: "2026-09-22", vice: [{ r: "차관", n: "이두희", p: "前 육군 미사일전략사령관·1군단장" }], url: "https://www.mnd.go.kr/cop/kookbangNews/kookbangNewsList.do?siteId=mnd&id=mnd_020500000000" },
+    { dept: "행정안전부", name: "한준호", prev: "더불어민주당 재선 의원", loc: "세종", since: "2026-12-15", vice: [{ r: "차관", n: "김민재", p: "前 행정안전부 차관보" }, { r: "재난안전관리본부장", n: "김광용", p: "前 행안부 자연재난실장(차관급)" }], url: "https://www.mois.go.kr/frt/bbs/type010/commonSelectBoardList.do?bbsId=BBSMSTR_000000000008" },
     { dept: "국가보훈부", name: "권오을", prev: "前 국회사무총장", loc: "세종", since: "2025-07-25", vice: [{ r: "차관", n: "강윤진", p: "前 대구지방보훈청장(보훈부 첫 여성 국장)" }], url: "https://www.mpva.go.kr/mpva/selectBbsNttList.do?bbsNo=10&key=292" },
-    { dept: "문화체육관광부", name: "최휘영", prev: "前 네이버 대표·관광기업 경영인", loc: "세종", since: "2025-07-31", vice: [{ r: "1차관", n: "김영수", p: "前 국립중앙박물관 행정운영단장·국립한글박물관장" }, { r: "2차관", n: "김대현", p: "前 문체부 종무실장" }], url: "https://www.mcst.go.kr/kor/s_notice/press/pressList.jsp" },
+    { dept: "문화체육관광부", name: "강유정", prev: "前 청와대 수석대변인·前 국회의원", loc: "세종", since: "2026-12-15", vice: [{ r: "1차관", n: "김영수", p: "前 국립중앙박물관 행정운영단장·국립한글박물관장" }, { r: "2차관", n: "김대현", p: "前 문체부 종무실장" }], url: "https://www.mcst.go.kr/kor/s_notice/press/pressList.jsp" },
     { dept: "농림축산식품부", name: "송미령", prev: "유임(前 농림축산식품부 장관)", loc: "세종", since: "유임", vice: [{ r: "차관", n: "김종구", p: "前 농식품부 식량정책실장" }], url: "https://www.mafra.go.kr/home/5108/subview.do" },
-    { dept: "산업통상부", name: "김정관", prev: "前 두산에너빌리티 사장·前 기획재정부 정책기획관", loc: "세종", since: "2025-10-01", vice: [{ r: "차관", n: "문신학", p: "前 산업부 대변인·원전산업정책관" }, { r: "통상교섭본부장", n: "여한구", p: "前 통상교섭본부장·피터슨연구소 선임위원" }], url: "https://www.motie.go.kr/kor/article/ATCLba6cefc8c/list" },
+    { dept: "산업통상부", name: "김정관", prev: "前 두산에너빌리티 사장·前 기획재정부 정책기획관", loc: "세종", since: "2025-10-01", vice: [{ r: "차관", n: "박동일", p: "前 산업통상부 산업정책실장" }, { r: "통상교섭본부장", n: "박정성", p: "前 산업통상부 차관보" }], url: "https://www.motie.go.kr/kor/article/ATCLba6cefc8c/list" },
     { dept: "보건복지부", name: "정은경", prev: "前 질병관리청장", loc: "세종", since: "2025-07-21", vice: [{ r: "1차관", n: "현수엽", p: "前 보건복지부 대변인" }, { r: "2차관", n: "이형훈", p: "前 한국공공조직은행장·보건의료정책관" }], url: "https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027" },
     { dept: "기후에너지환경부", name: "김성환", prev: "더불어민주당 의원", loc: "세종", since: "2025-10-01", vice: [{ r: "1차관", n: "금한승", p: "前 국립환경과학원장" }, { r: "2차관", n: "이호현", p: "前 산업부 2차관·에너지정책실장" }], url: "https://me.go.kr/home/web/board/list.do?menuId=10525&boardMasterId=1" },
     { dept: "고용노동부", name: "김영훈", prev: "前 민주노총 위원장(철도 기관사 출신)", loc: "세종", since: "2025-07-21", vice: [{ r: "차관", n: "권창준", p: "前 고용노동부 기획조정실장" }], url: "https://www.moel.go.kr/news/enews/report/enewsList.do" },
     { dept: "성평등가족부", name: "원민경", prev: "前 민변 여성인권위원장·여성·소수자 인권 변호사", loc: "서울", since: "2025-10-01", vice: [{ r: "차관", n: "정구창", p: "前 여가부 기획조정실장·창원시 제1부시장" }], url: "https://www.mogef.go.kr/nw/enw/nw_enw_s001.do" },
-    { dept: "국토교통부", name: "김윤덕", prev: "더불어민주당 의원", loc: "세종", since: "2025-07-31", vice: [{ r: "1차관", n: "이상경", p: "前 가천대 교수(도시계획 전문가)" }, { r: "2차관", n: "홍지선", p: "前 경기도 도시주택실장·남양주 부시장" }], url: "https://www.molit.go.kr/USR/NEWS/m_71/lst.jsp" },
-    { dept: "해양수산부", name: "황종우", prev: "前 해양수산부 기획조정실장(행시 38회)", loc: "세종(부산 이전 추진)", since: "2026-03-25", vice: [{ r: "차관", n: "남재헌", p: "前 해수부 북극항로추진본부장·항만국장" }], url: "https://www.mof.go.kr/doc/ko/selectDocList.do?menuSeq=971&bbsSeq=10" },
-    { dept: "중소벤처기업부", name: "인선 중", prev: "前 한성숙 장관, 국무총리 임명(2026-07)으로 이동", loc: "세종", since: "", vice: [{ r: "1차관", n: "노용석", p: "前 중기부 중소기업정책실장" }, { r: "2차관", n: "이병권", p: "前 서울지방중소벤처기업청장" }], url: "https://www.mss.go.kr/site/smba/ex/bbs/List.do?cbIdx=86" }
+    { dept: "국토교통부", name: "홍지선", prev: "前 국토교통부 2차관·경기도 도시주택실장·남양주 부시장", loc: "세종", since: "2026-09-22", vice: [{ r: "1차관", n: "김이탁", p: "국토교통부 주택정책 관료 출신" }, { r: "2차관", n: "정의경", p: "前 국토교통부 국토도시실장" }], url: "https://www.molit.go.kr/USR/NEWS/m_71/lst.jsp" },
+    { dept: "해양수산부", name: "황종우", prev: "前 해양수산부 기획조정실장(행시 38회)", loc: "부산", since: "2026-03-25", vice: [{ r: "차관", n: "남재헌", p: "前 해수부 북극항로추진본부장·항만국장" }], url: "https://www.mof.go.kr/doc/ko/selectDocList.do?menuSeq=971&bbsSeq=10" },
+    { dept: "중소벤처기업부", name: "이소영", prev: "더불어민주당 의원", loc: "세종", since: "2026-09-22", vice: [{ r: "1차관", n: "노용석", p: "前 중기부 중소기업정책실장" }, { r: "2차관", n: "이병권", p: "前 서울지방중소벤처기업청장" }], url: "https://www.mss.go.kr/site/smba/ex/bbs/List.do?cbIdx=86" }
   ],
   boards: [
     { label: "국무조정실·국무총리비서실", url: "https://www.opm.go.kr/" },
@@ -83,8 +84,8 @@ window.ASSEMBLY = {
   home: "https://www.assembly.go.kr/",
   speaker: "조정식 (더불어민주당·경기 시흥시을, 2026-06-05 선출)",
   viceSpeakers: "남인순(더불어민주당)·박덕흠(국민의힘)",
-  // 17개 상임위원회. 22대 후반기 원구성(2026-06-30) 반영. 명칭 일부 개편, 위원장 11곳 확정(모두 민주당)
-  committeesNote: "22대 후반기 원구성 완료(2026-07-23). 6월 30일 민주당이 11곳을 단독 선출한 데 이어, 7월 23일 국민의힘 몫 6곳(교육 김희정·외교통일 송석준·산업통상자원중소벤처기업 김성원·보건복지 이만희·국토교통 유의동·정보 이양수)이 선출돼 개원 54일 만에 마무리됐습니다. 성평등가족위원장만 김정재 내정으로 다음 본회의 선출 예정입니다. 상임위 명칭도 일부 개편(재정경제기획·기후에너지환경노동·성평등가족).",
+  // 17개 상임위원회. 22대 후반기 원구성(2026-06-30·07-23·07-30) 반영
+  committeesNote: "22대 후반기 원구성 완료(2026-07-23). 6월 30일 민주당이 11곳을 단독 선출한 데 이어, 7월 23일 국민의힘 몫 6곳(교육 김희정·외교통일 송석준·산업통상자원중소벤처기업 김성원·보건복지 이만희·국토교통 유의동·정보 이양수)이 선출돼 개원 54일 만에 마무리됐습니다. 성평등가족위원장(김정재)은 7월 30일 선출됐습니다. 상임위 명칭도 일부 개편(재정경제기획·기후에너지환경노동·성평등가족).",
   committees: [
     { name: "국회운영위원회", head: "위원장 한병도", url: "https://steering.na.go.kr:444/steering/index.do" },
     { name: "법제사법위원회", head: "위원장 서영교", url: "https://legislation.na.go.kr:444/legislation/index.do" },
@@ -102,7 +103,7 @@ window.ASSEMBLY = {
     { name: "기후에너지환경노동위원회", head: "위원장 김정호", url: "https://environment.na.go.kr:444/environment/index.do" },
     { name: "국토교통위원회", head: "위원장 유의동", url: "https://ltc.na.go.kr:444/ltc/index.do" },
     { name: "정보위원회", head: "위원장 이양수", url: "https://intelligence.na.go.kr:444/intelligence/index.do" },
-    { name: "성평등가족위원회", head: "위원장 미확정 (김정재 내정)", url: "https://women.na.go.kr:444/women/index.do" }
+    { name: "성평등가족위원회", head: "위원장 김정재", url: "https://women.na.go.kr:444/women/index.do" }
   ],
   // 교섭단체(의석 20석 이상). 대표=원내대표, 부대표=원내수석부대표
   negoBlocs: [
@@ -124,10 +125,10 @@ window.PARTIES = [
     name: "더불어민주당",
     color: "#0050a0",
     home: "https://theminjoo.kr/",
-    leader: "정청래 (서울 마포구을)",
+    leader: "김민석 (서울 영등포구을, 2026-08-17 전대 선출)",
     floorLeader: "한병도 (전북 익산시을)",
-    supremes: "황명선(비례대표) 외 전임 최고위원 유임 — 차기 전당대회 2026-08-17 예정",
-    supremesNote: "부분 확정",
+    supremes: "최민희·박선원·서미화·이성윤·한민수 (선출직) · 전용기·권미경 (지명직)",
+    supremesNote: "확정 (전국당원대회 2026-08-17)",
     boards: [
       { label: "논평·브리핑 (1순위)", url: "https://theminjoo.kr/main/sub/news/list.php?brd=11&cate=105" },
       { label: "일정", url: "https://theminjoo.kr/main/sub/news/schedule.php" },
@@ -142,7 +143,7 @@ window.PARTIES = [
     home: "https://rebuildingkoreaparty.kr/",
     leader: "신장식 (비례대표, 2026-07-25 전대 선출)",
     floorLeader: "김준형 (비례대표)",
-    supremes: "차규근·황현선 (2026-07-25 전대 선출)",
+    supremes: "차규근·황현선 (2026-07-25 전대 선출) · 김형연 (지명직, 2026-08-12)",
     supremesNote: "확정 (전국당원대회 2026-07-25)",
     boards: [
       { label: "보도자료", url: "https://rebuildingkoreaparty.kr/news/press-release" },
@@ -157,7 +158,7 @@ window.PARTIES = [
     home: "https://www.peoplepowerparty.kr/",
     leader: "장동혁 (충남 보령시·서천군)",
     floorLeader: "정점식 (경남 통영시·고성군)",
-    supremes: "신동욱(서울 서초구을), 김민수(원외), 양향자(원외), 김재원(원외), 우재준(대구 북구갑·청년최고위원)",
+    supremes: "신동욱(서울 서초구을), 김민수(원외), 양향자(원외), 김재원(원외), 우재준(대구 북구갑·청년최고위원), 조광한(지명직)",
     supremesNote: "확정 (제6차 전대 2025-08-22)",
     boards: [
       { label: "대변인 논평", url: "https://www.peoplepowerparty.kr/news/comment/BBSDD0001" },
@@ -171,10 +172,10 @@ window.PARTIES = [
     name: "개혁신당",
     color: "#ff7920",
     home: "https://www.reformparty.kr/",
-    leader: "이준석 (경기 화성시을)",
+    leader: "이기인 (비상대책위원장) — 이준석 前 대표 2026-08-26 사퇴",
     floorLeader: "천하람 (비례대표)",
-    supremes: "김성열·주이삭·김정철 (선출직) · 이주영(정책위의장·당연직)",
-    supremesNote: "확정 (제2차 전대 2025-07-27)",
+    supremes: "비상대책위원회 체제 — 비대위원 천하람(원내대표·당연직)·임주영·하헌휘",
+    supremesNote: "비대위 전환 2026-09",
     boards: [
       { label: "공지사항", url: "https://www.reformparty.kr/notice" },
       { label: "중앙당 홈", url: "https://www.reformparty.kr/" }
