@@ -11,6 +11,7 @@ import sys
 import io
 import re
 import os
+import time
 from datetime import datetime, timezone, timedelta
 
 import requests
@@ -42,13 +43,18 @@ HEADERS = {
 
 
 def fetch(url, timeout=12):
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=timeout, verify=False)
-        r.encoding = r.apparent_encoding or "utf-8"
-        return BeautifulSoup(r.text, "html.parser")
-    except Exception as e:
-        print(f"  [WARN] fetch 실패 {url}: {e}")
-        return None
+    # 일시적인 접속 실패로 그날 자료가 통째로 비지 않도록 세 번까지 시도
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=timeout, verify=False)
+            r.raise_for_status()
+            r.encoding = r.apparent_encoding or "utf-8"
+            return BeautifulSoup(r.text, "html.parser")
+        except Exception as e:
+            print(f"  [WARN] fetch 실패({attempt + 1}/3) {url}: {e}")
+            if attempt < 2:
+                time.sleep(5)
+    return None
 
 
 def clean(text):
@@ -344,6 +350,7 @@ def build_md():
 
 > 형식: "## 구분" 아래 "- 자료 (원문: 링크)" / 일정은 "- [일정] 내용"
 > 매일 자동으로 각 공식 게시판에서 수집합니다. 서버 렌더링·공개 API 게시판은 실제 최신 제목을, 수집이 안 되는 곳은 게시판 링크만 안내합니다(지어내지 않음).
+> 수집 시각: {TODAY:%Y-%m-%d %H:%M}
 
 ## 오늘의 이슈
 {issue_block}
