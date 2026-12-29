@@ -486,7 +486,8 @@ function renderGyeonggiEdu() {
   view.innerHTML = `<div class="detail" style="--c:${e.color}">
       <button class="back" onclick="location.hash='#gyeonggi-org'">← 경기도 조직</button>
       <h2 style="color:${e.color};border-color:${e.color}"><a class="title-home" href="${e.home}" target="_blank" rel="noopener" style="color:${e.color}">경기도교육청 ↗</a></h2>
-      <div class="gg-head">👤 교육감 · ${esc(e.superintendent)}${e.slogan ? ` <span class="gg-org-slogan">“${esc(e.slogan)}”</span>` : ""}</div>
+      <div class="gg-head">👤 교육감 · ${esc(e.superintendent)}${eduLean("경기도", e.superintendent)}${e.slogan ? ` <span class="gg-org-slogan">“${esc(e.slogan)}”</span>` : ""}</div>
+      <p class="note">교육감은 정당 공천을 받지 않습니다. 성향은 공식 소속이 아니라 언론 보도 기준 분류입니다.</p>
       <div class="sec-title">교육지원청 <span class="gt-count">${e.offices.length}곳</span></div>
       <div class="edu-grid">${chips}</div>
       <p class="note">${esc(e.note)}</p>
@@ -563,6 +564,16 @@ function renderGgCouncil() {
 
 // ── 상세 화면: 전국 광역시·도 조직 (한 페이지 카드 모아보기) ──
 // 데이터: window.METRO (제9회 지방선거 2026-06-03 / 2026-07-01 취임)
+// 교육감 성향 배지: 이름이 일치할 때만 표시해, 교육감이 바뀌면 이전 사람의 성향이 남지 않는다.
+function eduLean(region, person) {
+  const L = (window.EDU_LEAN || {})[region];
+  const name = String(person || "").split(" ")[0];
+  if (name === "공석") return "";
+  const lean = L && L[0] === name ? L[1] : "";
+  const cls = { 진보: "p", 보수: "c", 중도보수: "m", 중도: "m", 중도진보: "m" }[lean] || "u";
+  return ` <span class="edu-lean edu-lean-${cls}" title="${lean && L[2] ? esc(L[2]) : "언론 보도"} 기준 분류이며 공식 소속이 아닙니다">${lean ? esc(lean) + " 성향" : "성향 미확인"}</span>`;
+}
+
 function renderMetro() {
   const M = window.METRO || [];
   const PC = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 노동: ["노동당", "#a93226"] };
@@ -592,7 +603,7 @@ function renderMetro() {
     return `<div class="gg-cell"><div class="ms-card" style="${partyTint(m.govP)}">
         <div class="ms-org">${linkOrText(m.name, m.home, "ms-name")}</div>
         <div class="ms-gov">👤 ${govLabel} · <b style="color:${pColor(m.govP)}">${esc(m.gov)}</b>${pTag(m.govP)}</div>
-        <div class="ms-edu">🎓 교육감 · ${eduHtml}</div>
+        <div class="ms-edu">🎓 교육감 · ${eduHtml}${eduLean(m.name, m.edu)}</div>
         ${noteHtml}
         <div class="ms-council">
           <div class="ms-cname">${linkOrText(c.name, c.home, "ms-clink")}</div>
@@ -608,6 +619,7 @@ function renderMetro() {
       <button class="back" onclick="location.hash=''">← 전체 보기</button>
       <h2 style="color:#1f7a6a;border-color:#1f7a6a">🏙️ 광역시·도 조직 <span class="gt-count">${M.length}곳</span></h2>
       <p class="note">2026-06-03 제9회 전국동시지방선거 결과(2026-07-01 취임) 기준입니다. 바탕색·이름색 = 단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘). 광주광역시와 전라남도는 2026-07-01 ‘전남광주통합특별시’로 통합돼 16개 단위입니다. 시·도지사·교육감·의회 원구성은 지역 언론·각 의회 공식 보도로 교차확인했으며, 미확정 항목은 ‘확인 중’으로 표기했습니다.</p>
+      <p class="note">교육감은 법에 따라 정당 공천을 받지 않습니다. 진보·보수 성향은 공식 소속이 아니라 2026년 6월 선거 때 언론 보도(경향신문·헤럴드경제·교육언론창 등)의 분류입니다. 세종 강미애 교육감은 보도에 따라 보수·중도보수·중도로 엇갈려 ‘중도보수’로 적었습니다. 교육감이 바뀌면 업데이트 버튼이 위키백과의 분류로 채우고, 분류가 없으면 ‘성향 미확인’으로 표시합니다.</p>
       <div class="gg-grid ms-grid">${M.map(card).join("")}</div>
     </div>`;
   foot.innerHTML = "기관 이름을 누르면 해당 공식 홈페이지로 이동합니다. · 시·도지사·교육감·의회 구성은 제9회 지방선거(민선9기) 기준입니다.";

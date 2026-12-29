@@ -10,6 +10,7 @@
   (한곳에서 같은 형식으로 읽을 수 있는 공식 명단이 없어 위키백과를 쓴다)
 - 자동 확인하지 않는 것: 약력, 직속위원회, 원내수석부대표, 시·도의회 부의장, 시·군의회 의장단, 의원 명단, 슬로건
 
+교육감 성향은 metro.js의 EDU_LEAN(언론 보도 기준)을 우선하고, 교육감이 바뀐 곳만 위키백과 분류로 채운다.
 장관·차관과 시·도지사는 위키백과의 두 문서가 일치할 때만 바꾼다. 어긋나면 그대로 두고 화면에 알린다(hold).
 출처 하나가 실패하면 그 출처의 지난 결과를 유지하고, 화면에 실패한 곳을 표시한다.
 """
@@ -313,6 +314,9 @@ def check_metro(d, wiki):
     return out.need(12)
 
 
+LEANS = ("진보", "보수", "중도", "중도보수", "중도진보")
+
+
 def check_education(d, wiki):
     out = Diff("교육감")
     found = {re.sub(r"교육감$", "", r[0]): r for r in rows(section(wiki["대한민국의 교육감"], "현직 교육감"))}
@@ -320,7 +324,15 @@ def check_education(d, wiki):
         r = found.get(m["name"])
         if not r or len(r) < 3:
             continue
-        out.leader(["METRO", by("name", m["name"]), "edu"], m["edu"], person(r[2]))
+        name = person(r[2])
+        out.leader(["METRO", by("name", m["name"]), "edu"], m["edu"], name)
+        # 성향: 같은 사람이면 언론 보도로 확인해 둔 값을 지키고, 어긋나면 화면에 알린다. 사람이 바뀌면 위키백과 분류를 쓴다
+        known, lean = d["EDU_LEAN"].get(m["name"]), r[1]
+        if name and name != "공석" and lean in LEANS:
+            if not known or known[0] != name:
+                out.put(["EDU_LEAN", m["name"]], known, [name, lean, "위키백과"])
+            elif known[1] != lean:
+                out.hold.append(f"{m['name']} 교육감 성향({known[1]}/{lean})")
         if m["name"] == "경기도":
             E = d["GYEONGGI_EDU"]
             if out.leader(["GYEONGGI_EDU", "superintendent"], E["superintendent"], person(r[2])):
