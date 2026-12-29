@@ -6,16 +6,22 @@ on:
 
 concurrency: org-update
 
+permissions:
+  contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
+    timeout-minutes: 8
+    outputs:
+      failed: ${{ steps.collect.outputs.failed }}
+    steps: &steps
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }} # 두 번째 시도는 첫 시도가 올린 결과에서 시작
       - run: pip install requests
       - name: 조직 정보 수집
+        id: collect
         run: python scraper/update_org.py
       - name: 변경사항 커밋 & 푸시
         run: |
@@ -24,5 +30,13 @@ jobs:
           git add org_auto.js
           git diff --cached --quiet && exit 0
           git commit -m "auto: 조직 정보 갱신"
-          git pull --rebase origin main
+          git pull --rebase origin ${{ github.ref_name }}
           git push
+
+  # GitHub 서버에 따라 국내 정부 사이트 접속이 막히므로, 실패한 출처가 있으면 새 서버에서 한 번 더 시도
+  retry:
+    needs: update
+    if: needs.update.outputs.failed != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps: *steps

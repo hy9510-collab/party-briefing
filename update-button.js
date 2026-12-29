@@ -94,7 +94,7 @@ async function runUpdate(scope) {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ scope, password }),
     });
     sessionStorage.setItem("updatePassword", password); // 이 탭을 닫으면 지워짐
-    setUpdate(scope, true, "자료를 가져오는 중입니다. 보통 1~3분 걸립니다.");
+    setUpdate(scope, true, "자료를 가져오는 중입니다. 보통 2~5분 걸립니다.");
     const run = await waitForRun(scope, previousRunId);
     if (run.conclusion !== "success") throw new Error("자료를 가져오지 못했습니다. 기존 자료는 그대로 있습니다.");
     setUpdate(scope, true, "자료를 가져왔습니다. 사이트에 반영되면 화면을 새로 고칩니다.");
@@ -107,7 +107,7 @@ async function runUpdate(scope) {
 }
 
 async function waitForRun(scope, previousRunId) {
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 100; i++) {
     await pause(10000);
     const { run } = await callUpdate(`/api/update?scope=${scope}`).catch(() => ({}));
     if (run && run.id !== previousRunId && run.status === "completed") return run;
