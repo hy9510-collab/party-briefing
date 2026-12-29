@@ -69,6 +69,17 @@ class T(unittest.TestCase):
         r = run("새사람", "승진자", "승진자")
         self.assertEqual([v["n"] for v in r.items[0]["value"]], ["새사람"])
 
+    def test_education_lean(self):
+        names = [f"{c}도" for c in "가나다라마바사아자차카타파하거너"]
+        row = lambda n, lean, who: f"| [[{n}교육감]] || {lean} || [[{who}]] || "
+        lines = {n: ("진보", "홍길동") for n in names}
+        lines["나도"], lines["다도"], lines["라도"] = ("중도", "홍길동"), ("보수", "새사람"), ("", "새사람")
+        page = "== 현직 교육감 ==\n" + "\n|-\n".join(row(n, *v) for n, v in lines.items())
+        d = {"METRO": [{"name": n, "edu": "홍길동"} for n in names], "EDU_LEAN": {n: ["홍길동", "진보"] for n in names}}
+        r = u.check_education(d, {"대한민국의 교육감": page})
+        self.assertEqual(r.hold, ["나도 교육감 성향(진보/중도)"])
+        self.assertEqual([i["value"] for i in r.items], ["새사람", ["새사람", "보수", "위키백과"], "새사람"])
+
     def test_seats(self):
         page = '"PPRTY_CODE":"PPR045^더불어민주당^21@PPR095^국민의힘^15@PPR096^진보당^1","MULTI_RASMBLY_ID":"031014^경기도 수원시의회#A^37" id="totCnt" value="{}"'
         self.assertEqual(u.seats(page.format(37), "수원시"), {"민": 21, "국": 15, "진": 1})
