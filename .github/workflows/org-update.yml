@@ -36,7 +36,7 @@ jobs:
   # GitHub 서버에 따라 국내 정부 사이트 접속이 막히므로, 실패한 출처가 있으면 새 서버에서 한 번 더 시도
   retry:
     needs: update
-    if: needs.update.outputs.failed != 'x'
+    if: needs.update.outputs.failed != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps: *steps
