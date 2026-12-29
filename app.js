@@ -426,7 +426,7 @@ function renderGyeonggi() {
     if (c.dong) p.push(c.dong + "동");
     return p.join("·");
   };
-  const P = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 녹정: ["녹색정의당", "#2e8b57"], 노동: ["노동당", "#a93226"] };
+  const P = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 녹정: ["녹색정의당", "#2e8b57"], 노동: ["노동당", "#a93226"] };
   const seatStr = obj => Object.entries(obj).map(([p, n]) => `<span style="color:${(P[p] || ["", "#444"])[1]}">${(P[p] || [p])[0]} ${n}</span>`).join(" · ");
   const total = obj => Object.values(obj).reduce((a, b) => a + b, 0);
   const memChips = arr => arr.map(m => `<span class="cm-chip" style="border-color:${(P[m.p] || ["", "#ccc"])[1]}">${esc(m.n)}<small>${esc(m.d || "")}</small></span>`).join("");
@@ -463,7 +463,7 @@ function renderGyeonggi() {
     </div>`;
   };
   const ggNote = newTerm
-    ? "시장·군수·슬로건은 2026-07-06 기준 민선9기입니다. 재선 단체장은 새 임기의 시정 슬로건을, 새로 취임한 단체장은 취임식에서 밝힌 민선9기 구호를 각 시·군 홈페이지에서 확인해 넣었습니다. 아직 새 슬로건을 공표하지 않은 일부(평택 등)는 비워 두었습니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘)."
+    ? "시장·군수·슬로건은 2026-07-06 기준 민선9기입니다. 재선 단체장은 새 임기의 시정 슬로건을, 새로 취임한 단체장은 취임식에서 밝힌 민선9기 구호를 각 시·군 홈페이지에서 확인해 넣었습니다. 아직 새 슬로건을 공표하지 않은 일부(평택 등)는 비워 두었습니다. 바탕색=단체장 소속 정당(파랑 더불어민주당·빨강 국민의힘). 인구는 행정안전부 주민등록인구 " + g.popAsof + " 기준이고, 의원 명단은 당선인 기준이라 이후 사퇴·탈당은 반영되지 않습니다."
     : g.note;
   view.innerHTML = `<div class="detail" style="--c:${g.color}">
       <button class="back" onclick="location.hash='#gyeonggi-org'">← 경기도 조직</button>
@@ -519,7 +519,7 @@ function renderGgCouncil() {
   };
 
   // 경기도의회 제12대 공식 구성(지역구 146 + 비례 21 = 167) — 2026-06-03 제9회 지방선거, 언론 다수 교차검증
-  const GA_SEATS = { 민: 144, 국: 22, 조국: 1 };
+  const GA_SEATS = (window.METRO.find(m => m.name === "경기도")).council.seats;
   const topCard = `<div class="cc-top">
       <div class="cc-name">
         <a class="title-home" href="https://www.ggc.go.kr/" target="_blank" rel="noopener" style="color:#0c4da2">경기도의회 ↗</a>
@@ -563,7 +563,7 @@ function renderGgCouncil() {
 // 데이터: window.METRO (제9회 지방선거 2026-06-03 / 2026-07-01 취임)
 function renderMetro() {
   const M = window.METRO || [];
-  const PC = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 무: ["무소속", "#6b7280"] };
+  const PC = { 민: ["더불어민주당", "#2b6cb0"], 국: ["국민의힘", "#c0392b"], 조국: ["조국혁신당", "#0073cf"], 진: ["진보당", "#b81d3e"], 개: ["개혁신당", "#d97a34"], 무: ["무소속", "#6b7280"], 기본: ["기본소득당", "#16a085"], 사민: ["사회민주당", "#8e44ad"], 정의: ["정의당", "#d4a017"], 노동: ["노동당", "#a93226"] };
   const PSHORT = { 민: "민주", 국: "국힘", 조국: "조국", 진: "진보", 무: "무소속" };
   const pColor = p => (PC[p] || ["", "#444"])[1];
   const pTag = p => p ? `<span class="ms-pt" style="color:${pColor(p)}">(${esc(PSHORT[p] || p)})</span>` : "";
@@ -690,5 +690,6 @@ function showUpdated() {
 }
 
 applyOrgAuto(window.ORG_AUTO, window);
+window.GYEONGGI.cities.sort((a, b) => b.pop - a.pop); // 인구가 갱신돼도 많은 순 유지
 window.addEventListener("hashchange", route);
 (async () => { await loadDaily(); route(); showUpdated(); })();
