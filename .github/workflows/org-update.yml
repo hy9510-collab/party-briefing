@@ -14,7 +14,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - run: pip install requests beautifulsoup4
+      - run: pip install requests
       - name: 조직 정보 수집
         run: python scraper/update_org.py
       - name: 변경사항 커밋 & 푸시

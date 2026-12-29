@@ -27,7 +27,10 @@ function idleMessage(scope) {
   const a = window.ORG_AUTO;
   if (!a || !a.checked) return "";
   const failed = (a.sources || []).filter(s => !s.ok).map(s => s.name);
-  return `마지막 확인 ${a.checked}` + (failed.length ? ` · 가져오지 못한 곳: ${failed.join(", ")}` : "");
+  const hold = (a.sources || []).flatMap(s => s.hold || []);
+  return `마지막 확인 ${a.checked} (열린국회정보·위키백과)`
+    + (failed.length ? ` · 가져오지 못한 곳: ${failed.join(", ")}` : "")
+    + (hold.length ? ` · 출처가 엇갈려 그대로 둔 곳: ${hold.join(", ")}` : "");
 }
 
 function paintUpdate(scope) {
