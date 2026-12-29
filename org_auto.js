@@ -1,17 +1,16 @@
 // 자동 생성 파일: '조직 정보 업데이트' 버튼을 누르면 scraper/update_org.py 가 덮어씁니다. 직접 고치지 마세요.
 window.ORG_AUTO = {
- "checked": "2026-12-29 16:43",
+ "checked": "2026-12-29 16:50",
  "sources": [
   {
    "name": "시·도의회 의장",
    "ok": true,
-   "hold": [
-    "경상북도의회 의장"
-   ]
+   "hold": []
   },
   {
    "name": "국회 상임위원장",
-   "ok": false
+   "ok": true,
+   "hold": []
   },
   {
    "name": "정부",
@@ -63,11 +62,13 @@ window.ORG_AUTO = {
   },
   {
    "name": "지방의회 의석",
-   "ok": false
+   "ok": true,
+   "hold": []
   },
   {
    "name": "경기 시·군 인구",
-   "ok": false
+   "ok": true,
+   "hold": []
   }
  ],
  "items": [
